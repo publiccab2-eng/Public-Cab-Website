@@ -84,12 +84,11 @@ jobs:
               {
                 "@type": "Organization",
                 "@id": "https://publiccab.online/#organization",
-                "name": "Public Cab",
+                "name": "Public Cab Enterprise",
+                "alternateName": ["Public Cab", "কলকাতার নিজের অ্যাপ"],
                 "url": "https://publiccab.online/",
-                "telephone": "+91-8389943660",
-                "email": "publiccabonline@gmail.com",
                 "sameAs": ["https://www.facebook.com/share/1DnN9jjX4E/", "https://www.instagram.com/publiccab?hvrq=dDhuZTZ2ZTJzc2J3"],
-                "address": {"@type": "PostalAddress", "addressLocality": "Chakdaha", "addressRegion": "West Bengal", "addressCountry": "IN"},
+                "address": {"@type": "PostalAddress", "addressLocality": "Chakdaha", "addressRegion": "West Bengal", "postalCode": "741223", "addressCountry": "IN"},
                 "description": description,
                 "brand": {"@type": "Brand", "name": "Public Cab"},
                 "foundingLocation": {
@@ -102,20 +101,17 @@ jobs:
                     "addressCountry": "IN"
                   }
                 },
-                "areaServed": {
-                  "@type": "AdministrativeArea",
-                  "name": "West Bengal, India"
-                },
+                "areaServed": {"@type": "AdministrativeArea", "name": "West Bengal, India"},
                 "knowsAbout": [
                   "Cab booking and mobility",
-                  "Bike and car rides",
                   "Parcel and local delivery",
                   "Online shopping and local marketplace",
                   "Society Gate and residential community management",
                   "Parking services",
                   "Ambulance service connections",
                   "Service provider portal",
-                  "Jobs and career information"
+                  "Jobs and career information",
+                  "Company registration and legal information: https://publiccab.online/company-legal.html"
                 ]
               },
               {
