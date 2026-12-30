@@ -86,6 +86,9 @@ jobs:
                 "@id": "https://publiccab.online/#organization",
                 "name": "Public Cab",
                 "url": "https://publiccab.online/",
+                "telephone": "+91-8389943660",
+                "email": "publiccabonline@gmail.com",
+                "address": {"@type": "PostalAddress", "addressLocality": "Chakdaha", "addressRegion": "West Bengal", "addressCountry": "IN"},
                 "description": description,
                 "brand": {"@type": "Brand", "name": "Public Cab"},
                 "foundingLocation": {
