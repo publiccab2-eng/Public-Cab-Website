@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="canonical" href="https://publiccab.online/">
 <meta name="theme-color" content="#030a20">
 <meta name="description" content="Public Cab — কলকাতার নিজের অ্যাপ। তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">
 <title>Public Cab 2027 | কলকাতার নিজের অ্যাপ</title>
@@ -915,47 +916,16 @@ pcLoadPublicSettings();
 <script id="pc-website-live-firebase">
 (function(){
  const cfg={apiKey:"AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",authDomain:"public-service-11054.firebaseapp.com",databaseURL:"https://public-service-11054-default-rtdb.firebaseio.com",projectId:"public-service-11054",storageBucket:"public-service-11054.firebasestorage.app",messagingSenderId:"639313474404",appId:"1:639313474404:web:9ac4645e521021c044c071",measurementId:"G-ZMCRHQ4VC3"};
- function safeUrl(value){
-  try{const u=new URL(String(value||'').trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch(_){return '';}
- }
- function applyPublicWebsiteConfig(d){
-  d=d&&typeof d==='object'?d:{};
-  const downloads=d.downloads&&typeof d.downloads==='object'?d.downloads:{};
-  ['driver','customer','ios','job'].forEach(k=>{PUBLIC_CAB_LINKS[k]=safeUrl(downloads[k]);});
-  const headline=document.getElementById('pc-all-support-title');
-  if(headline&&typeof d.headline==='string'&&d.headline.trim())headline.textContent=d.headline;
-  const sub=document.querySelector('.pc-support-heading p');
-  if(sub&&typeof d.subheading==='string'&&d.subheading.trim())sub.textContent=d.subheading;
-  const services=d.services&&typeof d.services==='object'?d.services:{};
-  Object.entries(services).forEach(([key,item])=>{
-   const card=document.querySelector(`[data-service-app="${key}"]`);
-   if(!card||!item||typeof item!=='object')return;
-   card.hidden=item.enabled===false;
-   if(typeof item.name==='string'&&item.name.trim()){const h=card.querySelector('h3');if(h)h.textContent=item.name;}
-   if(typeof item.description==='string'&&item.description.trim()){const p=card.querySelector('p');if(p)p.textContent=item.description;}
-   card.href='#download-options';card.removeAttribute('target');card.removeAttribute('rel');
-  });
-  [['driver','[data-app="driver"]'],['customer','[data-app="customer"]'],['ios','[data-app="ios"]']].forEach(([key,selector])=>{
-   document.querySelectorAll(selector).forEach(el=>{
-    if(PUBLIC_CAB_LINKS[key]){el.href=PUBLIC_CAB_LINKS[key];el.target='_blank';el.rel='noopener noreferrer';}
-    else{el.href='#download-options';el.removeAttribute('target');el.removeAttribute('rel');}
-   });
-  });
-  const job=document.getElementById('job-apply');
-  if(job){job.href=PUBLIC_CAB_LINKS.job||'#career';if(PUBLIC_CAB_LINKS.job){job.target='_self';}else job.removeAttribute('target');}
-  document.querySelectorAll(".pc-career-link[data-pc-download='career']").forEach(el=>{el.href=PUBLIC_CAB_LINKS.job||'#career';});
-  if(d.assets&&typeof d.assets==='object'){
-   if(d.assets.logo){document.querySelectorAll('[data-pc-website-logo]').forEach(el=>el.src=d.assets.logo);}
-   if(d.assets.banner){const hero=document.querySelector('.pc-hero');if(hero)hero.style.backgroundImage=`linear-gradient(90deg,rgba(3,12,28,.3),rgba(3,12,28,.25)),url("${String(d.assets.banner).replace(/["\\\\]/g,'')}")`;}
-  }
- }
- try{
-  if(!firebase.apps.length)firebase.initializeApp(cfg);
-  // Read only the dedicated public website configuration; never read the private settings tree.
-  firebase.database().ref('publicConfig/website').on('value',snap=>{
-   applyPublicWebsiteConfig(snap.val()||{});
-  },error=>console.error('Public Cab public website configuration unavailable:',error));
- }catch(e){console.error('Public Cab website live configuration initialization failed:',e);}
+ try{if(!firebase.apps.length)firebase.initializeApp(cfg);firebase.database().ref('settings/publicWebsiteControl').on('value',snap=>{const d=snap.val()||{};
+  pcLoadPublicSettings();
+  const liveDownloads=d.downloads||{};
+  ['driver','customer','ios','job'].forEach(k=>{PUBLIC_CAB_LINKS[k]=String(liveDownloads[k]||'').trim();});
+  const h=document.getElementById('pc-all-support-title');if(h&&d.headline)h.textContent=d.headline;
+  const sub=document.querySelector('.pc-support-heading p');if(sub&&d.subheading)sub.textContent=d.subheading;
+  (d.services?Object.entries(d.services):[]).forEach(([key,x])=>{const card=document.querySelector(`[data-service-app="${key}"]`);if(!card)return;card.hidden=x.enabled===false;if(x.name){const n=card.querySelector('h3');if(n)n.textContent=x.name;}if(x.description){const p=card.querySelector('p');if(p)p.textContent=x.description;}card.href='#download-options';card.removeAttribute('target');card.removeAttribute('rel');});
+  const map=[['driver','[data-app="driver"]'],['customer','[data-app="customer"]'],['ios','[data-app="ios"]']];map.forEach(([k,sel])=>{document.querySelectorAll(sel).forEach(el=>{if(d.downloads?.[k]){el.href=d.downloads[k];el.target='_blank';el.rel='noopener noreferrer';}else{el.href='#download-options';el.removeAttribute('target');el.removeAttribute('rel');}});});
+  if(d.assets?.logo){document.querySelectorAll('[data-pc-website-logo]').forEach(el=>el.src=d.assets.logo);}if(d.assets?.banner){const hero=document.querySelector('.pc-hero');if(hero)hero.style.backgroundImage=`linear-gradient(90deg,rgba(3,12,28,.3),rgba(3,12,28,.25)),url("${d.assets.banner.replace(/["\\\\]/g,'')}")`;}
+ },error=>{console.error('Public Cab live settings permission/network error:',error);});}catch(e){console.warn('Public Cab website live settings unavailable; static content remains visible.',e);}
 })();
 </script>
 </body>
