@@ -66,6 +66,80 @@ jobs:
               html = html.replace('<meta property="og:image:height" content="630">', '<meta property="og:image:height" content="941">')
               p.write_text(html, encoding="utf-8")
           PY
+      - name: Add Public Cab organization and website structured data
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("index.html")
+          html = p.read_text(encoding="utf-8")
+          description = "Public Cab হলো চাকদহ, নদীয়া, পশ্চিমবঙ্গ থেকে তৈরি একটি বহু-পরিষেবা ডিজিটাল প্ল্যাটফর্ম। ক্যাব, ডেলিভারি, অনলাইন শপিং, Society Gate, পার্কিং ও অন্যান্য পরিষেবা সম্পর্কে জানুন।"
+          html = html.replace(
+              '<meta name="description" content="Public Cab — কলকাতার নিজের অ্যাপ। তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">',
+              '<meta name="description" content="' + description + '">'
+          )
+          data = {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": "https://publiccab.online/#organization",
+                "name": "Public Cab",
+                "url": "https://publiccab.online/",
+                "description": description,
+                "brand": {"@type": "Brand", "name": "Public Cab"},
+                "foundingLocation": {
+                  "@type": "Place",
+                  "name": "Chakdaha, Nadia, West Bengal, India",
+                  "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": "Chakdaha",
+                    "addressRegion": "West Bengal",
+                    "addressCountry": "IN"
+                  }
+                },
+                "areaServed": {
+                  "@type": "AdministrativeArea",
+                  "name": "West Bengal, India"
+                },
+                "knowsAbout": [
+                  "Cab booking and mobility",
+                  "Bike and car rides",
+                  "Parcel and local delivery",
+                  "Online shopping and local marketplace",
+                  "Society Gate and residential community management",
+                  "Parking services",
+                  "Ambulance service connections",
+                  "Service provider portal",
+                  "Jobs and career information"
+                ]
+              },
+              {
+                "@type": "WebSite",
+                "@id": "https://publiccab.online/#website",
+                "url": "https://publiccab.online/",
+                "name": "Public Cab",
+                "alternateName": "কলকাতার নিজের অ্যাপ",
+                "inLanguage": ["bn-IN", "en-IN"],
+                "publisher": {"@id": "https://publiccab.online/#organization"}
+              },
+              {
+                "@type": "WebPage",
+                "@id": "https://publiccab.online/#webpage",
+                "url": "https://publiccab.online/",
+                "name": "Public Cab | Kolkata's own app",
+                "description": description,
+                "isPartOf": {"@id": "https://publiccab.online/#website"},
+                "about": {"@id": "https://publiccab.online/#organization"},
+                "inLanguage": "bn-IN"
+              }
+            ]
+          }
+          script = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + '</script>'
+          if 'https://publiccab.online/#organization' not in html:
+              html = html.replace("</head>", script + "\\n</head>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
