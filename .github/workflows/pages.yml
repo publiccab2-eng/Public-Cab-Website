@@ -34,25 +34,36 @@ jobs:
           marker = '<meta name="description" content="Public Cab — কলকাতার নিজের অ্যাপ। তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">'
           tags = marker + """
           <link rel="canonical" href="https://publiccab.online/">
-          <link rel="icon" type="image/svg+xml" href="https://publiccab.online/assets/public-cab-share.svg">
+          <link rel="icon" type="image/jpeg" href="https://publiccab.online/assets/public-cab-logo.jpg">
           <meta property="og:type" content="website">
           <meta property="og:site_name" content="Public Cab">
           <meta property="og:title" content="Public Cab 2027 | কলকাতার নিজের অ্যাপ">
           <meta property="og:description" content="আপনাদের যাত্রা আমাদের দায়িত্ব। Public Cab — তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">
           <meta property="og:url" content="https://publiccab.online/">
-          <meta property="og:image" content="https://publiccab.online/assets/public-cab-share.svg">
-          <meta property="og:image:secure_url" content="https://publiccab.online/assets/public-cab-share.svg">
-          <meta property="og:image:type" content="image/svg+xml">
-          <meta property="og:image:width" content="1200">
-          <meta property="og:image:height" content="630">
+          <meta property="og:image" content="https://publiccab.online/assets/share-preview.jpg">
+          <meta property="og:image:secure_url" content="https://publiccab.online/assets/share-preview.jpg">
+          <meta property="og:image:type" content="image/jpeg">
+          <meta property="og:image:width" content="1672">
+          <meta property="og:image:height" content="941">
           <meta name="twitter:card" content="summary_large_image">
           <meta name="twitter:title" content="Public Cab 2027 | কলকাতার নিজের অ্যাপ">
           <meta name="twitter:description" content="আপনাদের যাত্রা আমাদের দায়িত্ব। Public Cab — তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">
-          <meta name="twitter:image" content="https://publiccab.online/assets/public-cab-share.svg">"""
+          <meta name="twitter:image" content="https://publiccab.online/assets/share-preview.jpg">"""
           if 'property="og:title"' not in html:
               if marker not in html:
                   raise SystemExit("Expected description meta tag was not found")
               html = html.replace(marker, tags, 1)
+              p.write_text(html, encoding="utf-8")
+          else:
+              replacements = {
+                  'https://publiccab.online/assets/public-cab-share.svg': 'https://publiccab.online/assets/share-preview.jpg'
+              }
+              for before, after in replacements.items():
+                  html = html.replace(before, after)
+              html = html.replace('type="image/svg+xml"', 'type="image/jpeg"')
+              html = html.replace('type="image/jpeg" href="https://publiccab.online/assets/share-preview.jpg"', 'type="image/jpeg" href="https://publiccab.online/assets/public-cab-logo.jpg"')
+              html = html.replace('<meta property="og:image:width" content="1200">', '<meta property="og:image:width" content="1672">')
+              html = html.replace('<meta property="og:image:height" content="630">', '<meta property="og:image:height" content="941">')
               p.write_text(html, encoding="utf-8")
           PY
       - name: Upload site artifact
