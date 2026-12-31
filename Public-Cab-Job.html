@@ -55,16 +55,15 @@ footer{text-align:center;color:#68758a;font-size:12px;padding:15px 20px 35px}
 <p class="hint">Prepare ONE PDF containing the applicable documents below. Include your recent passport-size photograph as a page inside the same PDF. Do not upload separate files or photographs.</p>
 <div class="section-head"><strong>Document checklist</strong><span class="counter">8 ITEMS · 1 FINAL PDF</span></div>
 <div class="checklist"><div class="check">01 · CV / Resume <span style="color:#c34b4b">Required</span></div><div class="check">02 · Identity Proof (Aadhaar / Voter ID) <span style="color:#c34b4b">Required</span></div><div class="check">03 · Full Address Proof <span style="color:#c34b4b">Required</span></div><div class="check">04 · Highest Education Certificate / Marksheet <span style="color:#c34b4b">Required</span></div><div class="check">05 · Experience Certificate (if available)</div><div class="check">06 · Computer / IT Certificate (if available)</div><div class="check">07 · Other Relevant Certificates (if available)</div><div class="check">08 · Recent Passport-Size Photograph (inside PDF) <span style="color:#c34b4b">Required</span></div></div>
-<div class="upload"><strong>Upload all documents in ONE PDF *</strong><input type="file" id="combinedPdf" accept="application/pdf,.pdf" required><div class="hint">PDF only · Maximum total file size: 2 MB · Ensure your photograph is included as a page inside the PDF.</div><div id="pdfInfo" class="hint">No file selected.</div></div>
+<div class="upload"><strong>Upload all documents in ONE PDF *</strong><input type="file" id="combinedPdf" accept="application/pdf,.pdf" required><div class="hint">PDF only · Maximum total file size: 3 MB · Ensure your photograph is included as a page inside the PDF.</div><div id="pdfInfo" class="hint">No file selected.</div></div>
 <div class="step">06 · Applicant Confirmation</div><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" required style="margin-top:3px"> I confirm that the information and documents provided are true and correct. I authorize Public Cab to verify them for recruitment purposes.</label>
 <div class="actions"><button class="btn" type="submit">Continue to Applicant Login & Submit</button></div><div class="status" id="formStatus"></div>
 </form></section>
 <section class="panel" id="track"><h2>Applicant Login & Track Application</h2><p class="hint">Sign in with the mobile number and password used when submitting your application. Your application status and company-issued letter are visible only in your account.</p><div class="form-grid"><div class="field"><label>Applicant full name *</label><input id="trackName" type="text" autocomplete="name" placeholder="Your full name"></div><div class="field"><label>Registered mobile number *</label><input id="trackPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="Registered mobile number"></div><div class="field"><label>Password *</label><input id="trackPassword" type="password" autocomplete="current-password" placeholder="Your password"></div></div><button class="btn dark" style="margin-top:14px" type="button" id="applicantLoginBtn">Applicant Login</button><div id="applicantTrackResult" class="status" style="display:none"></div></section>
 </main><footer>© Public Cab Enterprise · Chakdaha, Nadia, West Bengal, India<br>PUBLIC CAB · JOB APPLICATION PORTAL · POWERED BY PUBLIC CAB</footer>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
 <script>
 const departments=[
 ["🚕","Cab Booking & Transportation",["Cab Booking Executive","Ride Operations Coordinator","Trip Support Executive","Fare & Booking Assistant","Transport Operations Associate"]],
@@ -90,159 +89,129 @@ const cards=document.querySelector('#deptCards'),dep=document.querySelector('#de
 departments.forEach((d,i)=>{let c=document.createElement('article');c.className='dept';c.innerHTML=`<div class="emoji">${d[0]}</div><h3>${d[1]}</h3><p>${d[2].slice(0,3).join(' · ')} · More roles</p><button type="button">VIEW ROLES & APPLY →</button>`;c.querySelector('button').onclick=()=>{dep.value=String(i);fillRoles();document.querySelector('#application').scrollIntoView({behavior:'smooth'});};cards.append(c);let o=document.createElement('option');o.value=i;o.textContent=d[1];dep.append(o);});
 function fillRoles(){role.innerHTML='<option value="">Select job role</option>';let d=departments[Number(dep.value)];if(d)d[2].forEach(x=>{let o=document.createElement('option');o.textContent=x;role.append(o);});}
 dep.addEventListener('change',fillRoles);
-const pdf=document.querySelector('#combinedPdf');pdf.addEventListener('change',()=>{let f=pdf.files[0];if(!f)return;let info=document.querySelector('#pdfInfo');if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')){info.textContent='Please select a PDF file.';pdf.value='';return;}if(f.size>2*1024*1024){info.textContent='File exceeds 2 MB. Please compress your PDF and try again.';pdf.value='';return;}info.textContent=`Selected: ${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`;});
-// Public Cab's existing Firebase project — no external database or file-hosting service.
-const PC_RECRUITMENT_FIREBASE = {
-  apiKey: "AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",
-  authDomain: "public-service-11054.firebaseapp.com",
-  databaseURL: "https://public-service-11054-default-rtdb.firebaseio.com",
-  projectId: "public-service-11054",
-  storageBucket: "public-service-11054.firebasestorage.app",
-  messagingSenderId: "639313474404",
-  appId: "1:639313474404:web:9ac4645e521021c044c071",
-  measurementId: "G-ZMCRHQ4VC3"
+const pdf=document.querySelector('#combinedPdf');pdf.addEventListener('change',()=>{let f=pdf.files[0];if(!f)return;let info=document.querySelector('#pdfInfo');if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')){info.textContent='Please select a PDF file.';pdf.value='';return;}if(f.size>3*1024*1024){info.textContent='File exceeds 3 MB. Please compress your PDF and try again.';pdf.value='';return;}info.textContent=`Selected: ${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`;});
+
+// Public Cab recruitment: direct Firebase Realtime Database only.
+// No Firebase Authentication provider is used by this applicant portal.
+const PC_FIREBASE_CONFIG={
+ apiKey:"AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",
+ authDomain:"public-service-11054.firebaseapp.com",
+ databaseURL:"https://public-service-11054-default-rtdb.firebaseio.com",
+ projectId:"public-service-11054",
+ storageBucket:"public-service-11054.firebasestorage.app",
+ messagingSenderId:"639313474404",
+ appId:"1:639313474404:web:9ac4645e521021c044c071",
+ measurementId:"G-ZMCRHQ4VC3"
 };
-if (!firebase.apps.length) firebase.initializeApp(PC_RECRUITMENT_FIREBASE);
-const pcRecruitAuth = firebase.auth();
-const pcRecruitDb = firebase.database();
-const pcRecruitStorage = firebase.storage();
-const pcRecruitMaxPdf = 2 * 1024 * 1024;
-const PC_AUTH_WORKER_URL = "https://publiccab-auth.publiccabonline.workers.dev";
-async function pcWorkerRequest(path,payload){
- let response;
- try{
-  response=await fetch(PC_AUTH_WORKER_URL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
- }catch(networkError){
-  if(location.protocol!=='https:' || location.origin==='null') throw new Error('এই ফাইলটি ফোনের Downloads থেকে নয়, https://publiccab.online ওয়েবসাইটে খুলে আবেদন জমা দিন।');
-  throw new Error('Public Cab Login সার্ভারে সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট ও ওয়েবসাইটের সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
- }
- const result=await response.json().catch(()=>({}));
- if(!response.ok||!result.ok) {const err=new Error(result.error||'Public Cab Login সম্পন্ন হয়নি।');err.status=response.status;err.payload=result;throw err;}
- return result;
-}
-async function pcApplicantAuthenticate(phone,password,name){
- const normalized=String(phone||'').replace(/\D/g,'').slice(-10);
- if(normalized.length!==10)throw new Error('সঠিক ১০ সংখ্যার ফোন নম্বর দিন।');
- let result;
- try{
-  result=await pcWorkerRequest('/api/auth/login',{role:'customer',phone:normalized,password});
- }catch(loginError){
-  // First-time applicants use the existing Customer account schema; no new role or login system.
-  // Registration is attempted only after invalid credentials, and the Worker refuses to overwrite an existing account.
-  if(!/Invalid phone number or password/i.test(loginError.message||''))throw loginError;
-  try{
-   await pcWorkerRequest('/api/register',{role:'customer',password,profile:{name:String(name||'').trim(),phone:normalized}});
-   result=await pcWorkerRequest('/api/auth/login',{role:'customer',phone:normalized,password});
-  }catch(registerError){
-   if(/already has login credentials|already registered/i.test(registerError.message||'')) throw new Error('এই ফোন নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। সঠিক পাসওয়ার্ড দিন।');
-   throw registerError;
-  }
- }
- if(!result.token)throw new Error('Public Cab Login token পাওয়া যায়নি।');
- await pcRecruitAuth.signInWithCustomToken(result.token);
- const user=pcRecruitAuth.currentUser;
- if(!user)throw new Error('Firebase Login সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
- const claims=(await user.getIdTokenResult(true)).claims||{};
- if(claims.role!=='customer') {await pcRecruitAuth.signOut().catch(()=>{});throw new Error('বিদ্যমান Public Cab account যাচাই করা যায়নি।');}
- return {user,recordId:String(result.recordId||'')};
+if(!window.firebase) throw new Error('Firebase SDK could not load.');
+if(!firebase.apps.length) firebase.initializeApp(PC_FIREBASE_CONFIG);
+const pcDb=firebase.database();
+const pcRecruitMaxPdf=3*1024*1024;
+let pcApplicantSession=null,pcApplicantListener=null;
+function pcPhoneDigits(v){return String(v||'').replace(/\D/g,'').slice(-10);}
+function pcApplicantKey(phone){return String(phone).replace(/[.#$\[\]\/]/g,'_');}
+async function pcPasswordHash(password){
+ const bytes=new TextEncoder().encode(String(password));
+ if(window.crypto?.subtle){const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+ // SHA-256 fallback for Android content:// downloaded-file previews.
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],ro=(x,n)=>(x>>>n)|(x<<(32-n));
+ const bitLen=bytes.length*8,total=Math.ceil((bytes.length+9)/64)*64,msg=new Uint8Array(total);msg.set(bytes);msg[bytes.length]=128;const dv=new DataView(msg.buffer);dv.setUint32(total-8,Math.floor(bitLen/0x100000000));dv.setUint32(total-4,bitLen>>>0);
+ for(let off=0;off<total;off+=64){const w=new Uint32Array(64);for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2],s0=ro(a,7)^ro(a,18)^(a>>>3),s1=ro(b,17)^ro(b,19)^(b>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=ro(e,6)^ro(e,11)^ro(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=ro(a,2)^ro(a,13)^ro(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;}
+ return H.map(x=>x.toString(16).padStart(8,'0')).join('');
 }
 function pcReadApplication(){
-  const form=document.querySelector('#jobForm'), out={};
-  form.querySelectorAll('input:not([type=file]),select,textarea').forEach((el)=>{
-    const label=el.closest('.field')?.querySelector('label')?.textContent || el.getAttribute('aria-label') || el.name || 'field';
-    if(!el.name){ el.name='field_'+label.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''); }
-    if(el.type==='checkbox'){out[el.name]=el.checked;return;}
-    out[el.name]=String(el.value||'').trim();
-  });
-  out.department=dep.options[dep.selectedIndex]?.textContent||'';
-  out.role=role.value;
-  out.fullName=form.querySelector('input[autocomplete="name"]')?.value?.trim() || form.querySelector('.field input')?.value?.trim() || '';
-  out.mobile=form.querySelector('input[type="tel"]')?.value?.trim() || '';
-  return out;
+ const form=document.querySelector('#jobForm'),out={};
+ form.querySelectorAll('input:not([type=file]),select,textarea').forEach(el=>{
+  const label=el.closest('.field')?.querySelector('label')?.textContent||el.name||el.id||'field';
+  const key=el.name||el.id||('field_'+label.toLowerCase().replace(/[^a-z0-9]+/g,'_'));
+  out[key]=el.type==='checkbox'?el.checked:String(el.value||'').trim();
+ });
+ out.department=dep.options[dep.selectedIndex]?.textContent||'';
+ out.role=role.value;
+ const nameInput=form.querySelector('input[autocomplete="name"]');
+ const mobileInput=form.querySelector('input[type="tel"]');
+ out.fullName=nameInput?.value.trim()||'';
+ out.mobile=mobileInput?.value.trim()||'';
+ return out;
 }
-function pcShowRecruitStatus(message,ok=false){const box=document.querySelector('#formStatus');box.style.display='block';box.style.background=ok?'#e8fff5':'#fff1f1';box.style.color=ok?'#08714f':'#9f2626';box.textContent=message;}
-function pcShowTrack(message,ok=false){const box=document.querySelector('#applicantTrackResult');box.style.display='block';box.style.background=ok?'#e8fff5':'#fff1f1';box.style.color=ok?'#08714f':'#9f2626';box.textContent=message;}
+function pcShowRecruitStatus(msg,ok=false){const b=document.querySelector('#formStatus');b.style.display='block';b.style.background=ok?'#e8fff5':'#fff1f1';b.style.color=ok?'#08714f':'#9f2626';b.textContent=msg;}
+function pcShowTrack(msg,ok=false){const b=document.querySelector('#applicantTrackResult');b.style.display='block';b.style.background=ok?'#e8fff5':'#fff1f1';b.style.color=ok?'#08714f':'#9f2626';b.textContent=msg;}
+function pcFileBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('PDF ফাইলটি পড়া যায়নি।'));r.readAsDataURL(file);});}
+function pcDownloadBase64(data,name,mime='application/pdf'){const bin=atob(data),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name||'Public-Cab-Document.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+async function pcCreateOrLogin(phone,name,password){
+ const key=pcApplicantKey(phone),ref=pcDb.ref('recruitment/applicants/'+key),hash=await pcPasswordHash(password);
+ const snap=await ref.once('value'),existing=snap.val();
+ if(existing){
+  if(String(existing.phone)!==phone||String(existing.name||'').trim().toLowerCase()!==name.trim().toLowerCase())throw new Error('এই ফোন নম্বরের সঙ্গে নাম মিলছে না।');
+  if(existing.passwordHash!==hash)throw new Error('এই ফোন নম্বরের পাসওয়ার্ড সঠিক নয়।');
+  return {uid:key,name:existing.name,phone};
+ }
+ const record={name,phone,passwordHash:hash,createdAt:firebase.database.ServerValue.TIMESTAMP};
+ const result=await ref.transaction(current=>current===null?record:undefined);
+ const saved=result.snapshot.val();
+ if(!result.committed||!saved||saved.passwordHash!==hash||String(saved.name||'').trim().toLowerCase()!==name.trim().toLowerCase())throw new Error('এই নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি হয়েছে। সঠিক নাম ও পাসওয়ার্ড দিয়ে লগইন করুন।');
+ return {uid:key,name,phone};
+}
 function pcOpenApplicantAuth(){
-  const existing=document.getElementById('pcApplicantAuthModal');if(existing){existing.classList.remove('hidden');return;}
-  const modal=document.createElement('div');modal.id='pcApplicantAuthModal';modal.style.cssText='position:fixed;inset:0;z-index:9999;background:#07152ee8;display:flex;align-items:center;justify-content:center;padding:18px';
-  modal.innerHTML='<div style="width:min(100%,440px);background:white;border-radius:24px;padding:24px;box-shadow:0 25px 80px #0008"><div style="font-size:12px;font-weight:900;letter-spacing:1.4px;color:#159b73">PUBLIC CAB • JOB APPLY</div><h2 style="font-size:25px;margin:8px 0;color:#10244b">Applicant Login</h2><p style="color:#65748b;font-size:13px;line-height:1.5">Enter your full name, mobile number and password. Your applicant account is used to submit and privately track your application.</p><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">Applicant Full Name</label><input id="pcAuthName" type="text" autocomplete="name" style="width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px"/><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">Mobile Number</label><input id="pcAuthPhone" type="tel" inputmode="numeric" maxlength="15" style="width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px"/><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">Password</label><input id="pcAuthPass" type="password" minlength="6" autocomplete="new-password" style="width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px"/><div id="pcAuthError" style="font-size:12px;color:#b42318;margin-top:9px"></div><div style="display:flex;gap:10px;margin-top:18px"><button id="pcAuthCancel" type="button" style="flex:1;padding:13px;border:1px solid #d7dfeb;border-radius:12px;background:white;font-weight:800">Cancel</button><button id="pcAuthContinue" type="button" style="flex:1;padding:13px;border:0;border-radius:12px;background:#10244b;color:white;font-weight:900">Login & Submit</button></div></div>';
-  document.body.appendChild(modal);modal.querySelector('#pcAuthPhone').value=pcReadApplication().mobile||'';modal.querySelector('#pcAuthName').value=pcReadApplication().fullName||'';
-  modal.querySelector('#pcAuthCancel').onclick=()=>modal.remove();
-  modal.querySelector('#pcAuthContinue').onclick=pcSubmitAfterAuth;
+ let modal=document.getElementById('pcApplicantAuthModal');
+ if(modal){modal.classList.remove('hidden');modal.style.display='flex';return;}
+ modal=document.createElement('div');modal.id='pcApplicantAuthModal';
+ modal.style.cssText='position:fixed;inset:0;z-index:9999;background:#07152ee8;display:flex;align-items:center;justify-content:center;padding:18px';
+ modal.innerHTML='<div style="width:min(100%,440px);background:white;border-radius:24px;padding:24px;box-shadow:0 25px 80px #0008"><div style="font-size:12px;font-weight:900;letter-spacing:1.4px;color:#159b73">PUBLIC CAB • JOB APPLY</div><h2 style="font-size:25px;margin:8px 0;color:#10244b">Applicant Login / Registration</h2><p style="color:#65748b;font-size:13px;line-height:1.5">প্রথমবার হলে অ্যাকাউন্ট তৈরি হবে। আগে অ্যাকাউন্ট থাকলে একই নাম, ফোন ও পাসওয়ার্ড দিয়ে সরাসরি লগইন হবে।</p><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">Applicant Full Name</label><input id="pcAuthName" type="text" autocomplete="name" style="width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px"/><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">Mobile Number</label><input id="pcAuthPhone" type="tel" inputmode="numeric" maxlength="15" style="width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px"/><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">Password</label><input id="pcAuthPass" type="password" minlength="6" autocomplete="new-password" style="width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px"/><div id="pcAuthError" style="font-size:12px;color:#b42318;margin-top:9px"></div><div style="display:flex;gap:10px;margin-top:18px"><button id="pcAuthCancel" type="button" style="flex:1;padding:13px;border:1px solid #d7dfeb;border-radius:12px;background:white;font-weight:800">Cancel</button><button id="pcAuthContinue" type="button" style="flex:1;padding:13px;border:0;border-radius:12px;background:#10244b;color:white;font-weight:900">Login & Submit</button></div></div>';
+ document.body.appendChild(modal);modal.querySelector('#pcAuthPhone').value=pcReadApplication().mobile||'';modal.querySelector('#pcAuthName').value=pcReadApplication().fullName||'';
+ modal.querySelector('#pcAuthCancel').onclick=()=>modal.remove();modal.querySelector('#pcAuthContinue').onclick=pcSubmitAfterAuth;
 }
 async function pcSubmitAfterAuth(){
- const name=document.getElementById('pcAuthName').value.trim();
- const phoneRaw=document.getElementById('pcAuthPhone').value.trim();
- const phone=phoneRaw.replace(/\D/g,'').slice(-10);
- const pass=document.getElementById('pcAuthPass').value;
+ const name=document.getElementById('pcAuthName').value.trim(),phone=pcPhoneDigits(document.getElementById('pcAuthPhone').value),pass=document.getElementById('pcAuthPass').value;
  const error=document.getElementById('pcAuthError'),btn=document.getElementById('pcAuthContinue');
- if(name.length<2||phone.length!==10||pass.length<6){error.textContent='সম্পূর্ণ নাম, ১০ সংখ্যার ফোন নম্বর এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';return;}
+ if(name.length<2||phone.length!==10||pass.length<6){error.textContent='সঠিক নাম, ১০ সংখ্যার মোবাইল নম্বর এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';return;}
  const data=pcReadApplication();
- if(!data.mobile||data.mobile.replace(/\D/g,'').slice(-10)!==phone){error.textContent='ফর্মে দেওয়া মোবাইল নম্বর এবং Login নম্বর একই হতে হবে।';return;}
- if(data.fullName.trim().toLowerCase()!==name.toLowerCase()){error.textContent='ফর্মে দেওয়া নাম এবং Login-এর নাম একই হতে হবে।';return;}
- const file=pdf.files[0];
- if(!file||file.size<=0||file.size>pcRecruitMaxPdf||(!file.type.includes('pdf')&&!file.name.toLowerCase().endsWith('.pdf'))){error.textContent='একটি PDF নির্বাচন করুন। সর্বোচ্চ ফাইল সাইজ ২ MB।';return;}
- btn.disabled=true;btn.textContent='Login & Submit হচ্ছে…';error.textContent='';
- let uploadedRef=null,applicationRef=null;
+ if(pcPhoneDigits(data.mobile)!==phone){error.textContent='ফর্মের মোবাইল নম্বর ও লগইন নম্বর একই হতে হবে।';return;}
+ if(data.fullName.trim().toLowerCase()!==name.toLowerCase()){error.textContent='ফর্মের নাম ও লগইন নাম একই হতে হবে।';return;}
+ const file=pdf.files[0];if(!file||file.size<=0||file.size>pcRecruitMaxPdf){error.textContent='একটি PDF দিন। সর্বোচ্চ ৩ MB।';return;}
+ btn.disabled=true;btn.textContent='অ্যাকাউন্ট যাচাই হচ্ছে…';error.textContent='';
  try{
-  const authResult=await pcApplicantAuthenticate(phone,pass,name);
-  const user=authResult.user;
-  btn.textContent='PDF আপলোড হচ্ছে…';
-  applicationRef=pcRecruitDb.ref('recruitment/applications').push();
-  const seqRef=pcRecruitDb.ref('recruitment/meta/applicationSequence');
-  const seqResult=await seqRef.transaction(current=>Number(current||0)+1);
-  if(!seqResult.committed)throw new Error('Application ID তৈরি করা যায়নি। আবার চেষ্টা করুন।');
-  const year=new Date().getFullYear();
-  const displayApplicationId='PC-JOB-'+year+'-'+String(Number(seqResult.snapshot.val())||1).padStart(5,'0');
-  const storagePath=`recruitment/applications/${user.uid}/${applicationRef.key}/application.pdf`;
-  uploadedRef=pcRecruitStorage.ref().child(storagePath);
-  await uploadedRef.put(file,{contentType:'application/pdf',customMetadata:{applicantUid:user.uid,applicationId:applicationRef.key,documentType:'job-application'}});
-  btn.textContent='আবেদন জমা হচ্ছে…';
-  await applicationRef.set({
-   applicationId:displayApplicationId,
-   databaseKey:applicationRef.key,
-   applicantUid:user.uid,
-   applicantAccountId:authResult.recordId,
-   applicant:{...data,fullName:name,mobile:phone},
-   document:{fileName:file.name,mimeType:'application/pdf',sizeBytes:file.size,storagePath},
-   status:'Pending',reviewStatus:'Pending',
-   submittedAt:firebase.database.ServerValue.TIMESTAMP,
-   updatedAt:firebase.database.ServerValue.TIMESTAMP
-  });
-  modalRemove();
-  pcShowRecruitStatus('Congratulations! Your application has been successfully submitted. Application ID: '+displayApplicationId+' | Status: Pending. You can log in to track your application.',true);
-  document.querySelector('#jobForm').reset();
-  document.querySelector('#pdfInfo').textContent='No file selected.';
+  const user=await pcCreateOrLogin(phone,name,pass);pcApplicantSession=user;
+  btn.textContent='PDF ও আবেদন জমা হচ্ছে…';
+  const base64=await pcFileBase64(file),ref=pcDb.ref('recruitment/applications').push();
+  const record={applicant:{...data,fullName:name,mobile:phone},applicantUid:user.uid,status:'Pending',submittedAt:firebase.database.ServerValue.TIMESTAMP,document:{fileName:file.name,mimeType:'application/pdf',sizeBytes:file.size,base64}};
+  await ref.set(record);
+  document.getElementById('pcApplicantAuthModal')?.remove();
+  pcShowRecruitStatus('সফলভাবে আবেদন জমা হয়েছে। আপনার Application ID: '+ref.key+' । বর্তমান অবস্থা: Pending. Applicant Login থেকে পরে ট্র্যাক করতে পারবেন।',true);
+  document.querySelector('#jobForm').reset();document.querySelector('#pdfInfo').textContent='No file selected.';
  }catch(e){
-  if(uploadedRef&&applicationRef){try{const check=await applicationRef.once('value');if(!check.exists())await uploadedRef.delete();}catch(cleanupError){}}
-  let message=e.message||'আবেদন জমা হয়নি। আবার চেষ্টা করুন।';
-  if(e.code==='storage/unauthorized'||e.code==='PERMISSION_DENIED')message='Firebase Storage বা Database Rules আবেদন জমা দেওয়ার অনুমতি দিচ্ছে না।';
-  error.textContent=message;btn.disabled=false;btn.textContent='Login & Submit';
+  let msg=e.message||'আবেদন জমা হয়নি। আবার চেষ্টা করুন।';
+  if(e.code==='PERMISSION_DENIED'||String(msg).includes('permission'))msg='Firebase Database Rules আবেদন সেভ করতে দিচ্ছে না। recruitment/applications ও recruitment/applicants-এর জন্য write/read অনুমতি প্রয়োজন।';
+  error.textContent=msg;btn.disabled=false;btn.textContent='Login & Submit';
  }
 }
-function modalRemove(){document.getElementById('pcApplicantAuthModal')?.remove();}
-document.querySelector('#jobForm').addEventListener('submit',e=>{e.preventDefault();const f=pdf.files[0];if(!f||f.size>pcRecruitMaxPdf){pcShowRecruitStatus('Please select exactly one combined PDF, maximum 2 MB.');return;}if(!f.type.includes('pdf')&&!f.name.toLowerCase().endsWith('.pdf')){pcShowRecruitStatus('Only PDF documents are accepted.');return;}pcOpenApplicantAuth();});
+document.querySelector('#jobForm').addEventListener('submit',e=>{e.preventDefault();const f=pdf.files[0];if(!f||f.size>pcRecruitMaxPdf){pcShowRecruitStatus('একটি combined PDF নির্বাচন করুন, সর্বোচ্চ ৩ MB।');return;}if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')){pcShowRecruitStatus('শুধুমাত্র PDF গ্রহণ করা হবে।');return;}pcOpenApplicantAuth();});
 async function pcApplicantLogin(){
- const name=document.getElementById('trackName').value.trim(),phone=document.getElementById('trackPhone').value.trim(),pass=document.getElementById('trackPassword').value;
- if(name.length<2||phone.replace(/\D/g,'').length<10||!pass){pcShowTrack('আপনার নাম, রেজিস্টার্ড মোবাইল নম্বর এবং পাসওয়ার্ড দিন।');return;}
+ const name=document.getElementById('trackName').value.trim(),phone=pcPhoneDigits(document.getElementById('trackPhone').value),pass=document.getElementById('trackPassword').value;
+ if(name.length<2||phone.length!==10||!pass){pcShowTrack('নাম, রেজিস্টার্ড ফোন নম্বর এবং পাসওয়ার্ড দিন।');return;}
  try{
-  const authResult=await pcApplicantAuthenticate(phone.replace(/\D/g,'').slice(-10),pass,name);const cred={user:authResult.user};
-  const snap=await pcRecruitDb.ref('recruitment/applications').orderByChild('applicantUid').equalTo(cred.user.uid).once('value');
-  if(!snap.exists()){pcShowTrack('এই অ্যাকাউন্টে কোনো আবেদন পাওয়া যায়নি।');return;}
-  const items=Object.values(snap.val()).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0)),matched=items.filter(x=>String(x.applicant?.fullName||'').trim().toLowerCase()===name.toLowerCase());
-  if(!matched.length){pcShowTrack('নাম অথবা লগইন তথ্য সঠিক নয়।');return;}
-  const a=matched[0],box=document.getElementById('applicantTrackResult');box.style.display='block';box.style.background='#e8fff5';box.style.color='#08714f';box.innerHTML='';
-  const title=document.createElement('strong');title.textContent='Public Cab Application Status: '+(a.status||'Pending');
-  const detail=document.createElement('div');detail.style.marginTop='8px';detail.textContent='Application ID: '+(a.applicationId||'—')+' • '+(a.applicant?.department||'')+' • '+(a.applicant?.role||'')+' • Submitted '+(a.submittedAt?new Date(a.submittedAt).toLocaleString():'');box.append(title,detail);
-  if(a.letter?.storagePath){const link=document.createElement('a');link.textContent='Loading Company Letter…';link.style.cssText='display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#10244b;color:white;font-weight:800';box.append(link);try{link.href=await pcRecruitStorage.ref().child(a.letter.storagePath).getDownloadURL();link.download=a.letter.fileName||'Public-Cab-Letter';link.textContent='Download Company Letter';}catch(letterError){link.remove();const note=document.createElement('div');note.textContent='কোম্পানির চিঠি এখনও প্রকাশ করা হয়নি।';note.style.marginTop='10px';box.append(note);}}
-  else if(a.letter?.base64){const link=document.createElement('a');link.href='data:'+((a.letter.mimeType)||'application/pdf')+';base64,'+a.letter.base64;link.download=a.letter.fileName||'Public-Cab-Letter';link.textContent='Download Company Letter';link.style.cssText='display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#10244b;color:white;font-weight:800';box.append(link);}
-  if(a.document?.storagePath){try{const url=await pcRecruitStorage.ref().child(a.document.storagePath).getDownloadURL();const original=document.createElement('a');original.href=url;original.target='_blank';original.rel='noopener';original.download=a.document.fileName||'Uploaded-Application.pdf';original.textContent='Download My Original Uploaded PDF';original.style.cssText='display:inline-block;margin:12px 8px 0 0;padding:10px 14px;border-radius:10px;background:#0b7d70;color:white;font-weight:800';box.append(original);}catch(docErr){}}
- }catch(e){
-  let message='Public Cab সার্ভারে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
-  if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'||e.code==='auth/user-not-found')message='নাম, মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়.';
-  else if(e.code==='auth/network-request-failed')message='ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
-  pcShowTrack(message);
- }
+  const key=pcApplicantKey(phone),profileSnap=await pcDb.ref('recruitment/applicants/'+key).once('value'),profile=profileSnap.val();
+  if(!profile||String(profile.name||'').trim().toLowerCase()!==name.toLowerCase()||String(profile.phone)!==phone||profile.passwordHash!==await pcPasswordHash(pass))throw new Error('নাম, ফোন নম্বর অথবা পাসওয়ার্ড সঠিক নয়।');
+  pcApplicantSession={uid:key,name:profile.name,phone};
+  if(pcApplicantListener)pcApplicantListener.off();
+  const ref=pcDb.ref('recruitment/applications').orderByChild('applicantUid').equalTo(key);
+  const box=document.getElementById('applicantTrackResult');box.style.display='block';box.innerHTML='আবেদনের তথ্য লোড হচ্ছে…';
+  pcApplicantListener=ref;ref.on('value',snap=>{
+   const items=[];snap.forEach(child=>items.push({id:child.key,...child.val()}));items.sort((a,b)=>Number(b.submittedAt||0)-Number(a.submittedAt||0));
+   box.innerHTML='';
+   if(!items.length){box.textContent='এই অ্যাকাউন্টে কোনো আবেদন পাওয়া যায়নি।';return;}
+   items.forEach(a=>{
+    const card=document.createElement('div');card.style.cssText='background:white;border:1px solid #d5e4da;border-radius:12px;padding:13px;margin:9px 0;color:#174c39';
+    const heading=document.createElement('strong');heading.textContent='Application: '+a.id+' • '+(a.status||'Pending');card.append(heading);
+    const detail=document.createElement('div');detail.style.marginTop='7px';detail.textContent=(a.applicant?.department||'')+' • '+(a.applicant?.role||'')+' • '+(a.submittedAt?new Date(Number(a.submittedAt)).toLocaleString():'');card.append(detail);
+    if(a.document?.base64){const b=document.createElement('button');b.className='btn dark';b.type='button';b.style.marginTop='9px';b.textContent='Download Submitted PDF';b.onclick=()=>pcDownloadBase64(a.document.base64,a.document.fileName);card.append(b);}
+    if(a.letter?.base64){const b=document.createElement('button');b.className='btn';b.type='button';b.style.marginTop='9px';b.style.marginLeft='7px';b.textContent='Download Company Letter';b.onclick=()=>pcDownloadBase64(a.letter.base64,a.letter.fileName,a.letter.mimeType);card.append(b);}
+    box.append(card);
+   });
+  },err=>pcShowTrack('আবেদন পড়া যায়নি: '+err.message));
+  pcShowTrack('লগইন সফল হয়েছে। আপনার আবেদনগুলোর অবস্থা নিচে দেখুন।',true);
+ }catch(e){pcShowTrack(e.message||'লগইন করা যায়নি।');}
 }
 document.getElementById('applicantLoginBtn')?.addEventListener('click',pcApplicantLogin);
 
