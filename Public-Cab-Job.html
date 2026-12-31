@@ -51,12 +51,7 @@ footer{text-align:center;color:#68758a;font-size:12px;padding:15px 20px 35px}
 <div class="field full"><label>Why do you want to work with Public Cab? *</label><textarea required placeholder="Tell us why you are interested in this role..."></textarea></div>
 <div class="field full"><label>Tell us about yourself *</label><textarea required placeholder="Introduce yourself, your strengths and career goals..."></textarea></div>
 <div class="field full"><label>Additional information</label><textarea placeholder="Any other information you would like us to know"></textarea></div></div>
-<div class="step">05 · Required Documents — One Combined PDF</div>
-<p class="hint">Prepare ONE PDF containing the applicable documents below. Include your recent passport-size photograph as a page inside the same PDF. Do not upload separate files or photographs.</p>
-<div class="section-head"><strong>Document checklist</strong><span class="counter">8 ITEMS · 1 FINAL PDF</span></div>
-<div class="checklist"><div class="check">01 · CV / Resume <span style="color:#c34b4b">Required</span></div><div class="check">02 · Identity Proof (Aadhaar / Voter ID) <span style="color:#c34b4b">Required</span></div><div class="check">03 · Full Address Proof <span style="color:#c34b4b">Required</span></div><div class="check">04 · Highest Education Certificate / Marksheet <span style="color:#c34b4b">Required</span></div><div class="check">05 · Experience Certificate (if available)</div><div class="check">06 · Computer / IT Certificate (if available)</div><div class="check">07 · Other Relevant Certificates (if available)</div><div class="check">08 · Recent Passport-Size Photograph (inside PDF) <span style="color:#c34b4b">Required</span></div></div>
-<div class="upload"><strong>Upload all documents in ONE PDF *</strong><input type="file" id="combinedPdf" accept="application/pdf,.pdf" required><div class="hint">PDF only · Maximum total file size: 3 MB · Ensure your photograph is included as a page inside the PDF.</div><div id="pdfInfo" class="hint">No file selected.</div></div>
-<div class="step">06 · Applicant Confirmation</div><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" required style="margin-top:3px"> I confirm that the information and documents provided are true and correct. I authorize Public Cab to verify them for recruitment purposes.</label>
+<div class="step">05 · Applicant Confirmation</div><p class="hint">Please review your information carefully before submitting your application.</p><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" required style="margin-top:3px"> I confirm that the information and documents provided are true and correct. I authorize Public Cab to verify them for recruitment purposes.</label>
 <div class="actions"><button class="btn" type="submit">Continue to Applicant Login & Submit</button></div><div class="status" id="formStatus"></div>
 </form></section>
 <section class="panel" id="track"><h2>Applicant Login & Track Application</h2><p class="hint">Sign in with the mobile number and password used when submitting your application. Your application status and company-issued letter are visible only in your account.</p><div class="form-grid"><div class="field"><label>Applicant full name *</label><input id="trackName" type="text" autocomplete="name" placeholder="Your full name"></div><div class="field"><label>Registered mobile number *</label><input id="trackPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="Registered mobile number"></div><div class="field"><label>Password *</label><input id="trackPassword" type="password" autocomplete="current-password" placeholder="Your password"></div></div><button class="btn dark" style="margin-top:14px" type="button" id="applicantLoginBtn">Applicant Login</button><div id="applicantTrackResult" class="status" style="display:none"></div></section>
@@ -90,23 +85,6 @@ const cards=document.querySelector('#deptCards'),dep=document.querySelector('#de
 departments.forEach((d,i)=>{let c=document.createElement('article');c.className='dept';c.innerHTML=`<div class="emoji">${d[0]}</div><h3>${d[1]}</h3><p>${d[2].slice(0,3).join(' · ')} · More roles</p><button type="button">VIEW ROLES & APPLY →</button>`;c.querySelector('button').onclick=()=>{dep.value=String(i);fillRoles();document.querySelector('#application').scrollIntoView({behavior:'smooth'});};cards.append(c);let o=document.createElement('option');o.value=i;o.textContent=d[1];dep.append(o);});
 function fillRoles(){role.innerHTML='<option value="">Select job role</option>';let d=departments[Number(dep.value)];if(d)d[2].forEach(x=>{let o=document.createElement('option');o.textContent=x;role.append(o);});}
 dep.addEventListener('change',fillRoles);
-const pdf=document.querySelector('#combinedPdf');pdf.addEventListener('change',()=>{let f=pdf.files[0];if(!f)return;let info=document.querySelector('#pdfInfo');if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')){info.textContent='Please select a PDF file.';pdf.value='';return;}if(f.size>3*1024*1024){info.textContent='File exceeds 3 MB. Please compress your PDF and try again.';pdf.value='';return;}info.textContent=`Selected: ${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`;});
-// Public Cab's existing Firebase project — no external database or file-hosting service.
-const PC_RECRUITMENT_FIREBASE = {
-  apiKey: "AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",
-  authDomain: "public-service-11054.firebaseapp.com",
-  databaseURL: "https://public-service-11054-default-rtdb.firebaseio.com",
-  projectId: "public-service-11054",
-  storageBucket: "public-service-11054.firebasestorage.app",
-  messagingSenderId: "639313474404",
-  appId: "1:639313474404:web:9ac4645e521021c044c071",
-  measurementId: "G-ZMCRHQ4VC3"
-};
-if (!firebase.apps.length) firebase.initializeApp(PC_RECRUITMENT_FIREBASE);
-const pcRecruitAuth = firebase.auth();
-const pcRecruitDb = firebase.database();
-const pcRecruitStorage = firebase.storage();
-const pcRecruitMaxPdf = 3 * 1024 * 1024;
 const PC_AUTH_WORKER_URL = "https://api.publiccab.online";
 async function pcWorkerRequest(path,payload){
  let response;
@@ -171,51 +149,19 @@ function pcOpenApplicantAuth(){
   modal.querySelector('#pcAuthContinue').onclick=pcSubmitAfterAuth;
 }
 async function pcSubmitAfterAuth(){
- const name=document.getElementById('pcAuthName').value.trim();
- const phoneRaw=document.getElementById('pcAuthPhone').value.trim();
- const phone=phoneRaw.replace(/\D/g,'').slice(-10);
- const pass=document.getElementById('pcAuthPass').value;
+ const name=document.getElementById('pcAuthName').value.trim(),phone=document.getElementById('pcAuthPhone').value.trim().replace(/\\D/g,'').slice(-10),pass=document.getElementById('pcAuthPass').value;
  const error=document.getElementById('pcAuthError'),btn=document.getElementById('pcAuthContinue');
  if(name.length<2||phone.length!==10||pass.length<6){error.textContent='সম্পূর্ণ নাম, ১০ সংখ্যার ফোন নম্বর এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';return;}
  const data=pcReadApplication();
- if(!data.mobile||data.mobile.replace(/\D/g,'').slice(-10)!==phone){error.textContent='ফর্মে দেওয়া মোবাইল নম্বর এবং Login নম্বর একই হতে হবে।';return;}
- if(data.fullName.trim().toLowerCase()!==name.toLowerCase()){error.textContent='ফর্মে দেওয়া নাম এবং Login-এর নাম একই হতে হবে।';return;}
- const file=pdf.files[0];
- if(!file||file.size<=0||file.size>pcRecruitMaxPdf||(!file.type.includes('pdf')&&!file.name.toLowerCase().endsWith('.pdf'))){error.textContent='একটি PDF নির্বাচন করুন। সর্বোচ্চ ফাইল সাইজ ৩ MB।';return;}
- btn.disabled=true;btn.textContent='Login & Submit হচ্ছে…';error.textContent='';
- let uploadedRef=null,applicationRef=null;
- try{
-  const authResult=await pcApplicantAuthenticate(phone,pass,name);
-  const user=authResult.user;
-  btn.textContent='PDF আপলোড হচ্ছে…';
-  applicationRef=pcRecruitDb.ref('recruitment/applications').push();
-  const storagePath=`recruitment/applications/${user.uid}/${applicationRef.key}/application.pdf`;
-  uploadedRef=pcRecruitStorage.ref().child(storagePath);
-  await uploadedRef.put(file,{contentType:'application/pdf',customMetadata:{applicantUid:user.uid,applicationId:applicationRef.key,documentType:'job-application'}});
-  btn.textContent='আবেদন জমা হচ্ছে…';
-  await applicationRef.set({
-   applicationId:applicationRef.key,
-   applicantUid:user.uid,
-   applicantAccountId:authResult.recordId,
-   applicant:{...data,fullName:name,mobile:phone},
-   document:{fileName:file.name,mimeType:'application/pdf',sizeBytes:file.size,storagePath},
-   status:'Pending',reviewStatus:'Pending',
-   submittedAt:firebase.database.ServerValue.TIMESTAMP,
-   updatedAt:firebase.database.ServerValue.TIMESTAMP
-  });
-  modalRemove();
-  pcShowRecruitStatus('আপনার আবেদন সফলভাবে জমা হয়েছে। Status: Pending। Public Cab Team আবেদনটি পর্যালোচনা করবে।',true);
-  document.querySelector('#jobForm').reset();
-  document.querySelector('#pdfInfo').textContent='No file selected.';
- }catch(e){
-  if(uploadedRef&&applicationRef){try{const check=await applicationRef.once('value');if(!check.exists())await uploadedRef.delete();}catch(cleanupError){}}
-  let message=e.message||'আবেদন জমা হয়নি। আবার চেষ্টা করুন।';
-  if(e.code==='storage/unauthorized'||e.code==='PERMISSION_DENIED')message='Firebase Storage বা Database Rules আবেদন জমা দেওয়ার অনুমতি দিচ্ছে না।';
-  error.textContent=message;btn.disabled=false;btn.textContent='Login & Submit';
- }
+ if(!data.mobile||data.mobile.replace(/\\D/g,'').slice(-10)!==phone||data.fullName.trim().toLowerCase()!==name.toLowerCase()){error.textContent='ফর্মের নাম ও ফোন নম্বর Login-এর তথ্যের সঙ্গে মিলতে হবে।';return;}
+ btn.disabled=true;btn.textContent='আবেদন জমা হচ্ছে…';error.textContent='';
+ try{const authResult=await pcApplicantAuthenticate(phone,pass,name),user=authResult.user,ref=pcRecruitDb.ref('recruitment/applications').push();
+ await ref.set({applicationId:ref.key,applicantUid:user.uid,applicantAccountId:authResult.recordId,applicant:{...data,fullName:name,mobile:phone},status:'Pending',reviewStatus:'Pending',submittedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+ modalRemove();pcShowRecruitStatus('আপনার আবেদন সফলভাবে জমা হয়েছে। Status: Pending। Public Cab Team আবেদনটি পর্যালোচনা করবে।',true);document.querySelector('#jobForm').reset();
+ }catch(e){error.textContent=e.message||'আবেদন জমা হয়নি। আবার চেষ্টা করুন।';btn.disabled=false;btn.textContent='Login & Submit';}
 }
 function modalRemove(){document.getElementById('pcApplicantAuthModal')?.remove();}
-document.querySelector('#jobForm').addEventListener('submit',e=>{e.preventDefault();const f=pdf.files[0];if(!f||f.size>pcRecruitMaxPdf){pcShowRecruitStatus('Please select exactly one combined PDF, maximum 3 MB.');return;}if(!f.type.includes('pdf')&&!f.name.toLowerCase().endsWith('.pdf')){pcShowRecruitStatus('Only PDF documents are accepted.');return;}pcOpenApplicantAuth();});
+document.querySelector('#jobForm').addEventListener('submit',e=>{e.preventDefault();pcOpenApplicantAuth();});
 async function pcApplicantLogin(){
  const name=document.getElementById('trackName').value.trim(),phone=document.getElementById('trackPhone').value.trim(),pass=document.getElementById('trackPassword').value;
  if(name.length<2||phone.replace(/\D/g,'').length<10||!pass){pcShowTrack('আপনার নাম, রেজিস্টার্ড মোবাইল নম্বর এবং পাসওয়ার্ড দিন।');return;}
@@ -228,8 +174,7 @@ async function pcApplicantLogin(){
   const a=matched[0],box=document.getElementById('applicantTrackResult');box.style.display='block';box.style.background='#e8fff5';box.style.color='#08714f';box.innerHTML='';
   const title=document.createElement('strong');title.textContent='Public Cab Application Status: '+(a.status||'Pending');
   const detail=document.createElement('div');detail.style.marginTop='8px';detail.textContent=(a.applicant?.department||'')+' • '+(a.applicant?.role||'')+' • Submitted '+(a.submittedAt?new Date(a.submittedAt).toLocaleString():'');box.append(title,detail);
-  if(a.letter?.storagePath){const link=document.createElement('a');link.textContent='Loading Company Letter…';link.style.cssText='display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#10244b;color:white;font-weight:800';box.append(link);try{link.href=await pcRecruitStorage.ref().child(a.letter.storagePath).getDownloadURL();link.download=a.letter.fileName||'Public-Cab-Letter';link.textContent='Download Company Letter';}catch(letterError){link.remove();const note=document.createElement('div');note.textContent='কোম্পানির চিঠি এখনও প্রকাশ করা হয়নি।';note.style.marginTop='10px';box.append(note);}}
-  else if(a.letter?.base64){const link=document.createElement('a');link.href='data:'+((a.letter.mimeType)||'application/pdf')+';base64,'+a.letter.base64;link.download=a.letter.fileName||'Public-Cab-Letter';link.textContent='Download Company Letter';link.style.cssText='display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:#10244b;color:white;font-weight:800';box.append(link);}
+
  }catch(e){
   let message='Public Cab সার্ভারে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
   if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'||e.code==='auth/user-not-found')message='নাম, মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়.';
