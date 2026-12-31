@@ -107,7 +107,7 @@ const pcRecruitAuth = firebase.auth();
 const pcRecruitDb = firebase.database();
 const pcRecruitStorage = firebase.storage();
 const pcRecruitMaxPdf = 3 * 1024 * 1024;
-const PC_AUTH_WORKER_URL = "https://publiccab-auth.publiccabonline.workers.dev";
+const PC_AUTH_WORKER_URL = "https://api.publiccab.online";
 async function pcWorkerRequest(path,payload){
  let response;
  try{
