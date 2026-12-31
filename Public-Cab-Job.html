@@ -107,7 +107,45 @@ const pcRecruitAuth = firebase.auth();
 const pcRecruitDb = firebase.database();
 const pcRecruitStorage = firebase.storage();
 const pcRecruitMaxPdf = 3 * 1024 * 1024;
-function pcPhoneEmail(phone){ const digits=String(phone||'').replace(/\D/g,''); return digits ? `applicant_${digits}@applicant.publiccab.online` : ''; }
+const PC_AUTH_WORKER_URL = "https://publiccab-auth.publiccabonline.workers.dev";
+async function pcWorkerRequest(path,payload){
+ let response;
+ try{
+  response=await fetch(PC_AUTH_WORKER_URL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
+ }catch(networkError){
+  if(location.protocol!=='https:' || location.origin==='null') throw new Error('এই ফাইলটি ফোনের Downloads থেকে নয়, https://publiccab.online ওয়েবসাইটে খুলে আবেদন জমা দিন।');
+  throw new Error('Public Cab Login সার্ভারে সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট ও ওয়েবসাইটের সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+ }
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.ok) {const err=new Error(result.error||'Public Cab Login সম্পন্ন হয়নি।');err.status=response.status;err.payload=result;throw err;}
+ return result;
+}
+async function pcApplicantAuthenticate(phone,password,name){
+ const normalized=String(phone||'').replace(/\D/g,'').slice(-10);
+ if(normalized.length!==10)throw new Error('সঠিক ১০ সংখ্যার ফোন নম্বর দিন।');
+ let result;
+ try{
+  result=await pcWorkerRequest('/api/auth/login',{role:'customer',phone:normalized,password});
+ }catch(loginError){
+  // First-time applicants use the existing Customer account schema; no new role or login system.
+  // Registration is attempted only after invalid credentials, and the Worker refuses to overwrite an existing account.
+  if(!/Invalid phone number or password/i.test(loginError.message||''))throw loginError;
+  try{
+   await pcWorkerRequest('/api/register',{role:'customer',password,profile:{name:String(name||'').trim(),phone:normalized}});
+   result=await pcWorkerRequest('/api/auth/login',{role:'customer',phone:normalized,password});
+  }catch(registerError){
+   if(/already has login credentials|already registered/i.test(registerError.message||'')) throw new Error('এই ফোন নম্বরে আগে থেকেই অ্যাকাউন্ট আছে। সঠিক পাসওয়ার্ড দিন।');
+   throw registerError;
+  }
+ }
+ if(!result.token)throw new Error('Public Cab Login token পাওয়া যায়নি।');
+ await pcRecruitAuth.signInWithCustomToken(result.token);
+ const user=pcRecruitAuth.currentUser;
+ if(!user)throw new Error('Firebase Login সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+ const claims=(await user.getIdTokenResult(true)).claims||{};
+ if(claims.role!=='customer') {await pcRecruitAuth.signOut().catch(()=>{});throw new Error('বিদ্যমান Public Cab account যাচাই করা যায়নি।');}
+ return {user,recordId:String(result.recordId||'')};
+}
 function pcReadApplication(){
   const form=document.querySelector('#jobForm'), out={};
   form.querySelectorAll('input:not([type=file]),select,textarea').forEach((el)=>{
@@ -133,32 +171,46 @@ function pcOpenApplicantAuth(){
   modal.querySelector('#pcAuthContinue').onclick=pcSubmitAfterAuth;
 }
 async function pcSubmitAfterAuth(){
- const name=document.getElementById('pcAuthName').value.trim(),phone=document.getElementById('pcAuthPhone').value.trim(),pass=document.getElementById('pcAuthPass').value;
+ const name=document.getElementById('pcAuthName').value.trim();
+ const phoneRaw=document.getElementById('pcAuthPhone').value.trim();
+ const phone=phoneRaw.replace(/\D/g,'').slice(-10);
+ const pass=document.getElementById('pcAuthPass').value;
  const error=document.getElementById('pcAuthError'),btn=document.getElementById('pcAuthContinue');
- if(name.length<2||phone.replace(/\D/g,'').length<10||pass.length<6){error.textContent='আপনার সম্পূর্ণ নাম, সঠিক মোবাইল নম্বর এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';return;}
+ if(name.length<2||phone.length!==10||pass.length<6){error.textContent='সম্পূর্ণ নাম, ১০ সংখ্যার ফোন নম্বর এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';return;}
  const data=pcReadApplication();
- if(!data.mobile||data.mobile.replace(/\D/g,'').slice(-10)!==phone.replace(/\D/g,'').slice(-10)){error.textContent='ফর্মে দেওয়া মোবাইল নম্বর এবং লগইন নম্বর একই হতে হবে।';return;}
- if(data.fullName.trim().toLowerCase()!==name.toLowerCase()){error.textContent='ফর্মে দেওয়া নাম এবং লগইন নাম একই হতে হবে।';return;}
- btn.disabled=true;btn.textContent='Public Cab account যাচাই হচ্ছে…';error.textContent='';
+ if(!data.mobile||data.mobile.replace(/\D/g,'').slice(-10)!==phone){error.textContent='ফর্মে দেওয়া মোবাইল নম্বর এবং Login নম্বর একই হতে হবে।';return;}
+ if(data.fullName.trim().toLowerCase()!==name.toLowerCase()){error.textContent='ফর্মে দেওয়া নাম এবং Login-এর নাম একই হতে হবে।';return;}
+ const file=pdf.files[0];
+ if(!file||file.size<=0||file.size>pcRecruitMaxPdf||(!file.type.includes('pdf')&&!file.name.toLowerCase().endsWith('.pdf'))){error.textContent='একটি PDF নির্বাচন করুন। সর্বোচ্চ ফাইল সাইজ ৩ MB।';return;}
+ btn.disabled=true;btn.textContent='Login & Submit হচ্ছে…';error.textContent='';
+ let uploadedRef=null,applicationRef=null;
  try{
-  const email=pcPhoneEmail(phone);let credential;
-  try{credential=await pcRecruitAuth.createUserWithEmailAndPassword(email,pass);}
-  catch(authError){if(authError.code==='auth/email-already-in-use')credential=await pcRecruitAuth.signInWithEmailAndPassword(email,pass);else throw authError;}
-  const user=credential.user,file=pdf.files[0];
-  if(!file||file.size>pcRecruitMaxPdf)throw new Error('একটি PDF নির্বাচন করুন। সর্বোচ্চ ফাইল সাইজ ৩ MB।');
-  btn.textContent='ডকুমেন্ট আপলোড হচ্ছে…';
-  const ref=pcRecruitDb.ref('recruitment/applications').push(),storagePath=`recruitment/applications/${user.uid}/${ref.key}/application.pdf`,fileRef=pcRecruitStorage.ref().child(storagePath);
-  try{
-   await fileRef.put(file,{contentType:'application/pdf',customMetadata:{applicantUid:user.uid,applicationId:ref.key,documentType:'job-application'}});
-   await ref.set({applicationId:ref.key,applicantUid:user.uid,applicant:{...data,fullName:name,mobile:phone},document:{fileName:file.name,mimeType:'application/pdf',sizeBytes:file.size,storagePath},status:'Pending',submittedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP});
-  }catch(uploadError){try{await fileRef.delete();}catch(cleanupError){}throw uploadError;}
-  modalRemove();pcShowRecruitStatus('ধন্যবাদ। আপনার আবেদন ও ডকুমেন্ট Public Cab-এ জমা হয়েছে। আবেদনটি এখন Pending অবস্থায় রয়েছে।',true);document.querySelector('#jobForm').reset();document.querySelector('#pdfInfo').textContent='No file selected.';
+  const authResult=await pcApplicantAuthenticate(phone,pass,name);
+  const user=authResult.user;
+  btn.textContent='PDF আপলোড হচ্ছে…';
+  applicationRef=pcRecruitDb.ref('recruitment/applications').push();
+  const storagePath=`recruitment/applications/${user.uid}/${applicationRef.key}/application.pdf`;
+  uploadedRef=pcRecruitStorage.ref().child(storagePath);
+  await uploadedRef.put(file,{contentType:'application/pdf',customMetadata:{applicantUid:user.uid,applicationId:applicationRef.key,documentType:'job-application'}});
+  btn.textContent='আবেদন জমা হচ্ছে…';
+  await applicationRef.set({
+   applicationId:applicationRef.key,
+   applicantUid:user.uid,
+   applicantAccountId:authResult.recordId,
+   applicant:{...data,fullName:name,mobile:phone},
+   document:{fileName:file.name,mimeType:'application/pdf',sizeBytes:file.size,storagePath},
+   status:'Pending',reviewStatus:'Pending',
+   submittedAt:firebase.database.ServerValue.TIMESTAMP,
+   updatedAt:firebase.database.ServerValue.TIMESTAMP
+  });
+  modalRemove();
+  pcShowRecruitStatus('আপনার আবেদন সফলভাবে জমা হয়েছে। Status: Pending। Public Cab Team আবেদনটি পর্যালোচনা করবে।',true);
+  document.querySelector('#jobForm').reset();
+  document.querySelector('#pdfInfo').textContent='No file selected.';
  }catch(e){
-  let message='Public Cab সার্ভিসে সাময়িক সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।';
-  if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')message='নাম, মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।';
-  else if(e.code==='auth/weak-password')message='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
-  else if(e.code==='auth/network-request-failed')message='ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
-  else if(e.message&&/একটি PDF/.test(e.message))message=e.message;
+  if(uploadedRef&&applicationRef){try{const check=await applicationRef.once('value');if(!check.exists())await uploadedRef.delete();}catch(cleanupError){}}
+  let message=e.message||'আবেদন জমা হয়নি। আবার চেষ্টা করুন।';
+  if(e.code==='storage/unauthorized'||e.code==='PERMISSION_DENIED')message='Firebase Storage বা Database Rules আবেদন জমা দেওয়ার অনুমতি দিচ্ছে না।';
   error.textContent=message;btn.disabled=false;btn.textContent='Login & Submit';
  }
 }
@@ -168,7 +220,7 @@ async function pcApplicantLogin(){
  const name=document.getElementById('trackName').value.trim(),phone=document.getElementById('trackPhone').value.trim(),pass=document.getElementById('trackPassword').value;
  if(name.length<2||phone.replace(/\D/g,'').length<10||!pass){pcShowTrack('আপনার নাম, রেজিস্টার্ড মোবাইল নম্বর এবং পাসওয়ার্ড দিন।');return;}
  try{
-  const cred=await pcRecruitAuth.signInWithEmailAndPassword(pcPhoneEmail(phone),pass);
+  const authResult=await pcApplicantAuthenticate(phone.replace(/\D/g,'').slice(-10),pass,name);const cred={user:authResult.user};
   const snap=await pcRecruitDb.ref('recruitment/applications').orderByChild('applicantUid').equalTo(cred.user.uid).once('value');
   if(!snap.exists()){pcShowTrack('এই অ্যাকাউন্টে কোনো আবেদন পাওয়া যায়নি।');return;}
   const items=Object.values(snap.val()).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0)),matched=items.filter(x=>String(x.applicant?.fullName||'').trim().toLowerCase()===name.toLowerCase());
