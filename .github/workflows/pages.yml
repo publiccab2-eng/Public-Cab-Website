@@ -191,6 +191,20 @@ jobs:
           if 'function fixPublicCabLinks()' not in html and '</body>' in html:
               html = html.replace('</body>', script + '\\n</body>', 1)
           p.write_text(html, encoding='utf-8')
+          job_path = Path("Public-Cab-Job.html")
+          if job_path.exists():
+              job_html = job_path.read_text(encoding="utf-8")
+              notice = """<section class="pc-no-fee-warning" style="margin:18px auto;padding:16px;max-width:1100px;border:2px solid #d6a900;border-radius:14px;background:#fff8dc;color:#332800;line-height:1.6">
+              <h2 style="margin-top:0">Important Public Cab Recruitment Notice</h2>
+              <p><strong>Public Cab does not charge any job application fee, interview fee, registration fee or job deposit.</strong> Never pay anyone who asks for money in the name of Public Cab. Save the message/call/payment evidence and report it immediately through the official contact below.</p>
+              <p>Company employee compensation is role-based commission, not a fixed monthly salary; the applicable position, commission rate and conditions are stated in the official offer/engagement letter. Drivers' trip earnings are separate.</p>
+              <p>Official phone / WhatsApp: <a href="https://wa.me/918389943660">+91 8389943660</a> · <a href="mailto:publiccabonline@gmail.com">publiccabonline@gmail.com</a></p>
+              </section>"""
+              if 'class="pc-no-fee-warning"' not in job_html and '<form id="jobForm">' in job_html:
+                  job_html = job_html.replace('<form id="jobForm">', notice + '<form id="jobForm">', 1)
+              if 'https://wa.me/918389943660' not in job_html and '</footer>' in job_html:
+                  job_html = job_html.replace('</footer>', '<p>Official Public Cab WhatsApp: <a href="https://wa.me/918389943660">+91 8389943660</a></p></footer>', 1)
+              job_path.write_text(job_html, encoding="utf-8")
           PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
