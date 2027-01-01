@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Public Parking - Enterprise Smart Cloud Suite</title>
+  <title>Public Cab Digital Parking | Official Parking Portal</title>
+  <meta name="description" content="Public Cab Digital Parking-এর অফিসিয়াল পোর্টাল। পার্কিং স্থান, গাড়ির প্রবেশ-প্রস্থান, QR যাচাই ও পার্কিং ব্যবস্থাপনা সম্পর্কে জানুন।">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://publiccab.online/parking.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Public Cab">
+  <meta property="og:title" content="Public Cab Digital Parking | Official Parking Portal">
+  <meta property="og:description" content="Public Cab-এর ডিজিটাল পার্কিং পোর্টাল: পার্কিং ব্যবস্থাপনা, QR যাচাই এবং গাড়ির প্রবেশ-প্রস্থান।">
+  <meta property="og:url" content="https://publiccab.online/parking.html">
 
   <!-- WEB APP MANIFEST FOR PWA INSTALLATION WITH CUSTOM LOGO AND IMMEDIATE LOAD -->
   <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22short_name%22%3A%22PublicParking%22%2C%22name%22%3A%22Public%20Parking%20Enterprise%20App%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fcdn-icons-png.flaticon.com%2F512%2F2898%2F2898586.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fcdn-icons-png.flaticon.com%2F512%2F2898%2F2898586.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23fef08a%22%2C%22theme_color%22%3A%22%23eab308%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%7D">
@@ -349,7 +357,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
   <div id="splashOverlay">
     <div class="text-center space-y-4 px-6 flex flex-col items-center justify-center h-full w-full">
       <div class="splash-logo-box rounded-3xl bg-white flex items-center justify-center text-6xl text-amber-600 font-black border-4 border-yellow-400 overflow-hidden shadow-2xl">
-        <img id="splashAdminLogoImg" src="" class="hidden w-full h-full object-cover">
+        <img id="splashAdminLogoImg" src="" alt="Public Cab parking brand logo" class="hidden w-full h-full object-cover">
         <i id="splashAdminLogoIcon" class="fa-solid fa-square-p"></i>
       </div>
       <div class="space-y-1 mt-4">
@@ -371,7 +379,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
 
   <div id="imageZoomModal" class="hidden fixed inset-0 bg-yellow-950/90 z-50 flex items-center justify-center p-4" onclick="closeImageZoom()">
     <div class="relative max-w-full max-h-full flex flex-col items-center">
-      <img id="zoomedImgDisplay" src="" class="max-w-full max-h-[80vh] rounded-2xl object-contain border-4 border-yellow-400 shadow-2xl transition-transform duration-300">
+      <img id="zoomedImgDisplay" src="" alt="Expanded parking image preview" class="max-w-full max-h-[80vh] rounded-2xl object-contain border-4 border-yellow-400 shadow-2xl transition-transform duration-300">
       <p class="text-slate-900 text-xs font-bold mt-3 bg-white px-4 py-2 rounded-full border border-yellow-400 shadow-lg"><i class="fa-solid fa-hand-pointer"></i> Tap anywhere to Zoom Out / Close</p>
       <button class="absolute -top-10 right-0 text-white text-3xl font-black"><i class="fa-solid fa-circle-xmark"></i></button>
     </div>
@@ -380,7 +388,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
   <div id="pwaBanner" class="hidden bg-yellow-400 text-slate-950 px-4 py-3 text-xs font-bold flex justify-between items-center shadow-xl border-b-2 border-yellow-500 sticky top-0 z-50">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-white text-slate-950 flex items-center justify-center font-black shadow-sm overflow-hidden">
-        <img id="pwaBannerLogoImg" src="" class="hidden w-full h-full object-cover">
+        <img id="pwaBannerLogoImg" src="" alt="Public Cab parking app logo" class="hidden w-full h-full object-cover">
         <i id="pwaBannerLogoIcon" class="fa-solid fa-download"></i>
       </div>
       <div>
@@ -397,13 +405,11 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
   <header id="mainHeaderNavbar" class="bg-white/95 glass-effect border-b-2 border-yellow-300 sticky top-0 z-40 px-4 py-2.5 shadow-sm flex justify-between items-center">
     <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
       <div id="appNavLogoContainer" class="w-10 h-10 rounded-2xl yellow-gradient flex items-center justify-center font-black text-xl text-slate-950 shadow-md border border-yellow-200 overflow-hidden">
-        <img id="globalAppLogoImg" src="" class="hidden w-full h-full object-cover">
+        <img id="globalAppLogoImg" src="" alt="Public Cab app logo" class="hidden w-full h-full object-cover">
         <i id="globalAppLogoIcon" class="fa-solid fa-square-p"></i>
       </div>
       <div>
-        <h1 id="appNavTitle" class="font-black text-xs sm:text-sm tracking-tight text-slate-900 uppercase flex items-center gap-1">
-          PUBLIC PARKING
-        </h1>
+        <div id="appNavTitle" role="heading" aria-level="2" class="font-black text-xs sm:text-sm tracking-tight text-slate-900 uppercase flex items-center gap-1">PUBLIC PARKING</div>
         <p class="text-[8px] text-amber-900 font-extrabold uppercase tracking-widest flex items-center gap-1">
           <span>Digital Parking • West Bengal</span>
         </p>
@@ -436,7 +442,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
 
   <main class="max-w-md mx-auto p-4 space-y-5">
     <div id="customerAdBanner" class="hidden rounded-3xl overflow-hidden border-2 border-pink-300 bg-white shadow-lg cursor-pointer" onclick="openAdminAdLink()">
-      <img id="customerAdImage" src="" class="w-full h-28 object-cover">
+      <img id="customerAdImage" src="" alt="Parking service advertisement" class="w-full h-28 object-cover">
       <div class="p-2 flex justify-between items-center"><div><p id="customerAdTitle" class="text-[11px] font-black text-slate-900"></p><p id="customerAdText" class="text-[9px] font-bold text-slate-500"></p></div><span class="bg-pink-500 text-white px-3 py-1.5 rounded-xl text-[9px] font-black">OPEN</span></div>
     </div>
 
@@ -448,7 +454,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
     <div class="yellow-card p-4 rounded-3xl banner-hero-bg text-slate-900 relative overflow-hidden bg-yellow-200" style="background-image: url('https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=600&q=80');">
       <div class="relative z-10 flex items-center gap-3 bg-white/80 p-3 rounded-2xl backdrop-blur-sm">
         <div class="w-12 h-12 rounded-2xl bg-white border-2 border-yellow-400 flex items-center justify-center overflow-hidden shadow-md flex-shrink-0">
-          <img id="heroLogoImg" src="" class="hidden w-full h-full object-cover">
+          <img id="heroLogoImg" src="" alt="Public Cab parking logo" class="hidden w-full h-full object-cover">
           <i id="heroLogoIcon" class="fa-solid fa-square-p text-2xl text-amber-600"></i>
         </div>
         <div class="space-y-0.5">
@@ -847,7 +853,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
 
           <div class="bg-white p-4 rounded-2xl flex flex-col items-center justify-center border-4 border-yellow-400 shadow-inner my-2">
             <div class="w-10 h-10 mb-2 rounded-xl border border-yellow-400 flex items-center justify-center overflow-hidden">
-              <img id="gateBannerLogoImg" src="" class="hidden w-full h-full object-cover">
+              <img id="gateBannerLogoImg" src="" alt="Parking facility logo" class="hidden w-full h-full object-cover">
               <i id="gateBannerLogoIcon" class="fa-solid fa-square-p text-xl text-amber-600"></i>
             </div>
             <h4 id="bannerParkingName" class="font-black text-sm text-slate-900 uppercase">PUBLIC PARKING</h4>
@@ -1108,7 +1114,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
       <div id="agentDashboard" class="hidden space-y-4">
         <div class="yellow-card p-4 rounded-3xl flex justify-between items-center">
           <div class="flex items-center gap-3">
-            <img id="agentProfileImg" src="https://via.placeholder.com/60" class="w-12 h-12 rounded-2xl object-cover border-2 border-yellow-400 shadow-sm cursor-pointer" onclick="zoomImage(this.src)">
+            <img id="agentProfileImg" src="https://via.placeholder.com/60" alt="Parking agent profile photo" class="w-12 h-12 rounded-2xl object-cover border-2 border-yellow-400 shadow-sm cursor-pointer" onclick="zoomImage(this.src)">
             <div>
               <h3 id="agentProfileName" class="font-black text-xs text-slate-900">Agent Name</h3>
               <p id="agentProfileId" class="text-[10px] text-amber-900 font-black">ID: AGENT---</p>
@@ -1202,7 +1208,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
       <div class="yellow-card rounded-3xl overflow-hidden shadow-md">
         <div id="custBannerDisplay" class="h-36 yellow-gradient p-4 flex items-end relative" style="background-image: url('https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=600&q=80'); background-size: cover;">
           <div class="flex items-center gap-3 relative z-10 bg-white/90 p-2.5 rounded-2xl w-full">
-            <img id="custLogoDisplay" src="https://via.placeholder.com/80" class="w-16 h-16 rounded-2xl object-cover border-2 border-yellow-400 shadow-md bg-white">
+            <img id="custLogoDisplay" src="https://via.placeholder.com/80" alt="Customer parking account logo" class="w-16 h-16 rounded-2xl object-cover border-2 border-yellow-400 shadow-md bg-white">
             <div>
               <h2 id="custFacilityTitle" class="font-black text-sm text-slate-950 uppercase leading-tight">PUBLIC PARKING</h2>
               <p class="text-[10px] text-slate-900 font-extrabold flex items-center gap-1">
@@ -1348,7 +1354,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
 
           <div class="text-center bg-yellow-400 text-slate-950 p-1.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center gap-2" id="passFacilityHeaderName">
             <div class="w-5 h-5 rounded-lg border border-yellow-600 overflow-hidden flex items-center justify-center bg-white">
-              <img id="passCardLogoImg" src="" class="hidden w-full h-full object-cover">
+              <img id="passCardLogoImg" src="" alt="Parking pass facility logo" class="hidden w-full h-full object-cover">
               <i id="passCardLogoIcon" class="fa-solid fa-square-p text-slate-900 text-xs"></i>
             </div>
             <span id="passFacilityTextName">PUBLIC PARKING</span>
@@ -1388,7 +1394,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
 
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-white rounded-xl border border-yellow-300 p-2 text-center">
-              <div class="w-8 h-8 mx-auto rounded-lg overflow-hidden border border-yellow-300"><img id="passMiniLogo" src="" class="hidden w-full h-full object-cover"><i id="passMiniLogoIcon" class="fa-solid fa-building text-amber-600 mt-2"></i></div>
+              <div class="w-8 h-8 mx-auto rounded-lg overflow-hidden border border-yellow-300"><img id="passMiniLogo" src="" alt="Parking pass logo" class="hidden w-full h-full object-cover"><i id="passMiniLogoIcon" class="fa-solid fa-building text-amber-600 mt-2"></i></div>
               <p class="text-[8px] font-black mt-1 uppercase">Company Parking</p>
             </div>
             <div class="bg-white rounded-xl border border-yellow-300 p-2 text-center">
@@ -1715,7 +1721,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
         </div>
 
         <div id="agentIdCardCanvas" class="atm-card-shape p-4 space-y-2 text-center flex flex-col items-center justify-center">
-          <img id="agentIdCardPhoto" src="" class="w-16 h-16 rounded-full object-cover border-2 border-yellow-400 shadow-md">
+          <img id="agentIdCardPhoto" src="" alt="Parking agent identification photo" class="w-16 h-16 rounded-full object-cover border-2 border-yellow-400 shadow-md">
           <div class="space-y-0.5">
             <h2 id="agentIdCardName" class="font-black text-sm text-slate-900">---</h2>
             <p id="agentIdCardCode" class="text-[10px] font-bold text-amber-900">---</p>
@@ -3982,7 +3988,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
     function buildCalculator(){const d=document.getElementById('calcDisplay'),k=document.getElementById('calcKeys');if(!d||!k)return;k.innerHTML='';['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C','⌫'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.className=(x==='='?'bg-emerald-500 text-white':x==='C'?'bg-red-500 text-white':'bg-orange-100 text-slate-900')+' py-3 rounded-xl font-black shadow-sm';b.onclick=()=>{if(x==='C')d.value='';else if(x==='⌫')d.value=d.value.slice(0,-1);else if(x==='='){try{const expr=d.value.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');if(!/^[0-9+\-*/.()\s]+$/.test(expr))throw new Error();const result=Function('"use strict";return ('+expr+')')();d.value=Number.isFinite(result)?String(result):'Error';}catch(e){d.value='Error';}}else d.value+=x;};k.appendChild(b);});}
     function openOwnerCalculator(){const modal=document.getElementById('managerToolModal');if(!modal)return;modal.classList.remove('hidden');['snakeTool','waterTool','calcTool'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));document.getElementById('calcTool')?.classList.remove('hidden');document.getElementById('managerToolTitle').textContent='Owner Calculator';buildCalculator();}
 
-    function showAgentApprovalCard(key,a){return `<div class="p-3 bg-white rounded-2xl border-2 ${a.approved?'border-emerald-200':'border-pink-300'} shadow-sm"><div class="flex gap-3 items-center"><img src="${a.logo||a.photo||''}" class="w-16 h-16 rounded-2xl object-cover border-2 border-pink-200 cursor-pointer" onclick="zoomImage(this.src)"><div class="flex-1"><p class="font-black text-slate-900">${a.name||'Agent'}</p><p class="text-[9px] text-slate-600">${a.agentId||'---'} • ${a.phone||'---'}</p><p class="text-[9px] font-bold ${a.approved?'text-emerald-600':'text-amber-600'}">${a.approved?'APPROVED':'PENDING APPROVAL'}</p></div></div><div class="grid grid-cols-3 gap-2 mt-2">${!a.approved?`<button onclick="approveAgentAccount('${key}')" class="bg-emerald-600 text-white py-2 rounded-xl text-[9px] font-black">APPROVE</button>`:''}<a href="tel:${a.phone||''}" class="bg-blue-600 text-white py-2 rounded-xl text-[9px] font-black text-center">CALL</a><button onclick="showAgentIdFromAdmin('${key}')" class="bg-violet-600 text-white py-2 rounded-xl text-[9px] font-black">ID CARD</button></div></div>`;}
+    function showAgentApprovalCard(key,a){return `<div class="p-3 bg-white rounded-2xl border-2 ${a.approved?'border-emerald-200':'border-pink-300'} shadow-sm"><div class="flex gap-3 items-center"><img src="${a.logo||a.photo||''}" alt="Parking facility or owner profile image" class="w-16 h-16 rounded-2xl object-cover border-2 border-pink-200 cursor-pointer" onclick="zoomImage(this.src)"><div class="flex-1"><p class="font-black text-slate-900">${a.name||'Agent'}</p><p class="text-[9px] text-slate-600">${a.agentId||'---'} • ${a.phone||'---'}</p><p class="text-[9px] font-bold ${a.approved?'text-emerald-600':'text-amber-600'}">${a.approved?'APPROVED':'PENDING APPROVAL'}</p></div></div><div class="grid grid-cols-3 gap-2 mt-2">${!a.approved?`<button onclick="approveAgentAccount('${key}')" class="bg-emerald-600 text-white py-2 rounded-xl text-[9px] font-black">APPROVE</button>`:''}<a href="tel:${a.phone||''}" class="bg-blue-600 text-white py-2 rounded-xl text-[9px] font-black text-center">CALL</a><button onclick="showAgentIdFromAdmin('${key}')" class="bg-violet-600 text-white py-2 rounded-xl text-[9px] font-black">ID CARD</button></div></div>`;}
     function showAgentIdFromAdmin(key){db.ref('agents/'+key).once('value',s=>{const a=s.val()||{};document.getElementById('agentIdCardName').textContent=a.name||'---';document.getElementById('agentIdCardCode').textContent='AGENT ID: '+(a.agentId||'---');document.getElementById('agentIdCardPhone').textContent='Phone: '+(a.phone||'---');document.getElementById('agentIdCardLocation').textContent=a.location||'---';document.getElementById('agentIdCardPhoto').src=a.logo||a.photo||'';showAgentDigitalIdCardModal();});}
     function saveCustomerAd(){const f=document.getElementById('adminAdImageInput').files[0];const save=()=>{db.ref('adminSettings/customerAd').set({title:document.getElementById('adminAdTitle').value,text:document.getElementById('adminAdText').value,link:document.getElementById('adminAdLink').value,image:adminAdBase64,updatedAt:Date.now()}).then(()=>showDigitalNotification('AD PUBLISHED','Customer advertisement is live.'));};if(f){const r=new FileReader();r.onload=()=>{adminAdBase64=r.result;save()};r.readAsDataURL(f)}else save();}
     function removeCustomerAd(){db.ref('adminSettings/customerAd').remove().then(()=>{document.getElementById('customerAdBanner')?.classList.add('hidden');showDigitalNotification('AD REMOVED','Customer advertisement removed.');});}
@@ -4009,7 +4015,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
                 <div><p class="font-black text-slate-900">${r.facilityName || r.parkingId}</p><p class="text-[9px] text-slate-600">${r.ownerName || ''} | ${r.ownerPhone || ''}</p><p class="text-[9px] font-bold text-emerald-700">₹${r.amount} / ${r.days} Day(s)</p></div>
                 <button onclick="approveSubscriptionRequest('${child.key}')" class="bg-emerald-600 text-white px-2 py-1 rounded-lg text-[9px] font-black">APPROVE</button>
               </div>
-              ${r.screenshot ? `<img src="${r.screenshot}" onclick="zoomImage(this.src)" class="w-full max-h-44 object-contain rounded-xl border border-emerald-200 bg-slate-50 cursor-pointer">` : '<p class="text-[9px] text-red-600">No screenshot</p>'}
+              ${r.screenshot ? `<img src="${r.screenshot}" alt="Uploaded parking payment proof" onclick="zoomImage(this.src)" class="w-full max-h-44 object-contain rounded-xl border border-emerald-200 bg-slate-50 cursor-pointer">` : '<p class="text-[9px] text-red-600">No screenshot</p>'}
               <button onclick="deleteSubscriptionRequest('${child.key}')" class="w-full bg-red-100 text-red-700 py-1 rounded-lg text-[9px] font-black">DELETE REQUEST</button>
             </div>`;
         });
@@ -4023,7 +4029,7 @@ body.direct-scan-mode #customerIssuedPass .direct-scan-secondary { display:none 
         let html = '', total = 0, active = 0;
         snapshot.forEach(child => {
           const a = child.val() || {}; total++; if (a.approved) active++;
-          html += `<div class="p-3 bg-white rounded-2xl border border-indigo-200 shadow-sm"><div class="flex gap-2 items-center"><img src="${a.logo||a.photo||''}" onclick="zoomImage(this.src)" class="w-12 h-12 rounded-xl object-cover cursor-pointer border"><div class="flex-1"><p class="font-black text-slate-900">${a.name || 'Agent'}</p><p class="text-[9px] text-slate-600">ID: ${a.agentId || '---'}</p><p class="text-[9px] text-slate-600">Phone: ${a.phone || '---'}</p></div><span class="text-[8px] font-black px-2 py-1 rounded-full ${a.approved?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${a.approved?'ACTIVE':'PENDING'}</span></div><div class="flex gap-2 mt-2"><a href="tel:${a.phone || ''}" class="flex-1 text-center bg-emerald-600 text-white py-1.5 rounded-xl text-[9px] font-black">CALL</a>${!a.approved?`<button onclick="approveAgentAccount('${child.key}')" class="flex-1 bg-pink-600 text-white py-1.5 rounded-xl text-[9px] font-black">APPROVE</button>`:''}<button onclick="showAgentIdFromAdmin('${child.key}')" class="flex-1 bg-indigo-600 text-white py-1.5 rounded-xl text-[9px] font-black">ID CARD</button></div></div>`;
+          html += `<div class="p-3 bg-white rounded-2xl border border-indigo-200 shadow-sm"><div class="flex gap-2 items-center"><img src="${a.logo||a.photo||''}" alt="Parking account profile image" onclick="zoomImage(this.src)" class="w-12 h-12 rounded-xl object-cover cursor-pointer border"><div class="flex-1"><p class="font-black text-slate-900">${a.name || 'Agent'}</p><p class="text-[9px] text-slate-600">ID: ${a.agentId || '---'}</p><p class="text-[9px] text-slate-600">Phone: ${a.phone || '---'}</p></div><span class="text-[8px] font-black px-2 py-1 rounded-full ${a.approved?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${a.approved?'ACTIVE':'PENDING'}</span></div><div class="flex gap-2 mt-2"><a href="tel:${a.phone || ''}" class="flex-1 text-center bg-emerald-600 text-white py-1.5 rounded-xl text-[9px] font-black">CALL</a>${!a.approved?`<button onclick="approveAgentAccount('${child.key}')" class="flex-1 bg-pink-600 text-white py-1.5 rounded-xl text-[9px] font-black">APPROVE</button>`:''}<button onclick="showAgentIdFromAdmin('${child.key}')" class="flex-1 bg-indigo-600 text-white py-1.5 rounded-xl text-[9px] font-black">ID CARD</button></div></div>`;
         });
         const c1=document.getElementById('saAgentCount'), c2=document.getElementById('saActiveAgentCount'), c3=document.getElementById('saAgentListCount');
         if(c1)c1.innerText=total; if(c2)c2.innerText=active; if(c3)c3.innerText=total;
