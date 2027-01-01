@@ -747,6 +747,10 @@ function pcRenderPublicStats(values){
 function pcLoadPublicSettings(){
   try{const saved=JSON.parse(localStorage.getItem(PC_SETTINGS_KEY)||"{}");if(saved&&typeof saved==="object")Object.assign(PUBLIC_CAB_LINKS,saved);}catch(_){}
   Object.assign(PUBLIC_CAB_LINKS,PC_PUBLISHED_SETTINGS);
+  const configuredJob=String(PUBLIC_CAB_LINKS.job||"").trim();
+  if(!configuredJob || /#career$/i.test(configuredJob)) PUBLIC_CAB_LINKS.job="https://publiccab.online/Public-Cab-Job.html";
+  const configuredWhatsAppDigits=String(PUBLIC_CAB_LINKS.whatsapp||"").replace(/\\D/g,"");
+  if(!configuredWhatsAppDigits || configuredWhatsAppDigits.startsWith("960") || configuredWhatsAppDigits==="9546435") PUBLIC_CAB_LINKS.whatsapp="https://wa.me/918389943660";
   document.querySelectorAll(".pc-brand-mark img").forEach(img=>{if(window.PC_PUBLISHED_LOGO)img.src=window.PC_PUBLISHED_LOGO;});
   document.querySelectorAll("[data-service-app]").forEach(el=>{const key=el.dataset.serviceApp;if(PUBLIC_CAB_LINKS[key]){el.href=PUBLIC_CAB_LINKS[key];el.target="_blank";el.rel="noopener noreferrer";}});
   document.querySelectorAll("[data-app]").forEach(el=>{const key=el.dataset.app;if(PUBLIC_CAB_LINKS[key])el.href=PUBLIC_CAB_LINKS[key];});
