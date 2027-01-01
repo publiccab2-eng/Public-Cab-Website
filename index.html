@@ -741,6 +741,9 @@ const PC_PUBLISHED_SETTINGS = window.PC_PUBLISHED_SETTINGS && typeof window.PC_P
 const PUBLIC_CAB_LINKS = { driver:"", customer:"", ios:"", job:"", whatsapp:"", cab:"", shopping:"", parking:"", cooking:"", servicing:"", provider:"", apartment:"", customerCount:"0", driverCount:"0", downloadCount:"0", totalUserCount:"0", ...PC_PUBLISHED_SETTINGS };
 function pcRenderPublicStats(values){
   const fmt=value=>{const n=Number(value);return Number.isFinite(n)&&n>=0?Math.floor(n).toLocaleString("bn-BD"):"০";};
+  const statNumbers=[values.customerCount,values.driverCount,values.downloadCount,values.totalUserCount].map(v=>Number(v));
+  const statsSection=document.getElementById("public-cab-live-stats");
+  if(statsSection && statNumbers.every(n=>!Number.isFinite(n)||n<=0)){statsSection.hidden=true;statsSection.setAttribute("aria-hidden","true");return;}
   const customers=document.getElementById("pc-stat-customers"), drivers=document.getElementById("pc-stat-drivers"), downloads=document.getElementById("pc-stat-downloads"), totalUsers=document.getElementById("pc-stat-total-users");
   if(customers) customers.textContent=fmt(values.customerCount); if(drivers) drivers.textContent=fmt(values.driverCount); if(downloads) downloads.textContent=fmt(values.downloadCount); if(totalUsers) totalUsers.textContent=fmt(values.totalUserCount);
 }
