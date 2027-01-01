@@ -50,9 +50,12 @@ jobs:
           <meta name="twitter:description" content="আপনাদের যাত্রা আমাদের দায়িত্ব। Public Cab — তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">
           <meta name="twitter:image" content="https://publiccab.online/assets/share-preview.jpg">"""
           if 'property="og:title"' not in html:
-              if marker not in html:
-                  raise SystemExit("Expected description meta tag was not found")
-              html = html.replace(marker, tags, 1)
+              if marker in html:
+                  html = html.replace(marker, tags, 1)
+              elif "</head>" in html:
+                  html = html.replace("</head>", tags.replace(marker, "") + "\\n</head>", 1)
+              else:
+                  raise SystemExit("HTML head section was not found")
               p.write_text(html, encoding="utf-8")
           else:
               replacements = {
