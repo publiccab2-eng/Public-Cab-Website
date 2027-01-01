@@ -159,6 +159,15 @@ jobs:
           from pathlib import Path
           p = Path("index.html")
           html = p.read_text(encoding="utf-8")
+          footer_links = """<section class="pc-seo-links" aria-label="Public Cab official links" style="max-width:980px;margin:24px auto;padding:18px 16px;text-align:center;background:#061a3b;color:#f5f8ff;border-top:2px solid #ffe500;line-height:2">
+          <strong>Public Cab · Founder &amp; Owner: Jayanta Kirtaniya</strong><br>
+          <a href="/about.html">About Public Cab</a> ·
+          <a href="/services.html">All Public Cab Services</a> ·
+          <a href="/Public-Cab-Job.html">Apply for a Job</a> ·
+          <a href="https://wa.me/918389943660">Official WhatsApp Support</a>
+          </section>"""
+          if 'class="pc-seo-links"' not in html and '</body>' in html:
+              html = html.replace('</body>', footer_links + '\\n</body>', 1)
           script = """<script>
           (function(){
             function fixPublicCabLinks(){
