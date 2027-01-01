@@ -73,7 +73,7 @@ jobs:
           from pathlib import Path
           p = Path("index.html")
           html = p.read_text(encoding="utf-8")
-          description = "Public Cab হলো চাকদহ, নদীয়া, পশ্চিমবঙ্গ থেকে তৈরি একটি বহু-পরিষেবা ডিজিটাল প্ল্যাটফর্ম। ক্যাব, ডেলিভারি, অনলাইন শপিং, Society Gate, পার্কিং ও অন্যান্য পরিষেবা সম্পর্কে জানুন।"
+          description = "Public Cab — কলকাতার নিজের অ্যাপ। চাকদহ, নদীয়া থেকে তৈরি বহু-পরিষেবা অ্যাপ নেটওয়ার্ক: Bike/Car/Auto cab, parcel delivery, ambulance, local e-commerce, digital parking, Society Gate, service providers and jobs. Download customer and driver apps."
           html = html.replace(
               '<meta name="description" content="Public Cab — কলকাতার নিজের অ্যাপ। তৈরি চাকদহ, নদীয়া, পশ্চিমবঙ্গ।">',
               '<meta name="description" content="' + description + '">'
@@ -87,6 +87,10 @@ jobs:
                 "name": "Public Cab Enterprise",
                 "alternateName": ["Public Cab", "কলকাতার নিজের অ্যাপ"],
                 "url": "https://publiccab.online/",
+                "founder": {"@type": "Person", "name": "Jayanta Kirtaniya"},
+                "telephone": "+918389943660",
+                "email": "publiccabonline@gmail.com",
+                "contactPoint": {"@type": "ContactPoint", "telephone": "+918389943660", "email": "publiccabonline@gmail.com", "contactType": "customer support", "areaServed": "IN", "availableLanguage": ["Bengali", "English", "Hindi"]},
                 "sameAs": ["https://www.facebook.com/share/1DnN9jjX4E/", "https://www.instagram.com/publiccab?hvrq=dDhuZTZ2ZTJzc2J3"],
                 "address": {"@type": "PostalAddress", "addressLocality": "Chakdaha", "addressRegion": "West Bengal", "postalCode": "741223", "addressCountry": "IN"},
                 "description": description,
@@ -103,13 +107,22 @@ jobs:
                 },
                 "areaServed": {"@type": "AdministrativeArea", "name": "West Bengal, India"},
                 "knowsAbout": [
-                  "Cab booking and mobility",
+                  "Cab booking and mobility: Bike, Car, Auto, E-rickshaw and outstation",
+                  "Driver app download and driver registration",
+                  "Customer app download and customer services",
                   "Parcel and local delivery",
                   "Online shopping and local marketplace",
                   "Society Gate and residential community management",
                   "Parking services",
                   "Ambulance service connections",
-                  "Service provider portal",
+                  "Local e-commerce and digital shopping",
+                  "Digital parking and vehicle entry management",
+                  "Apartment Society Gate: owner, guard and flat member apps",
+                  "Service provider portal and home services",
+                  "Hotel and room rental discovery",
+                  "Cooking, repair and servicing services",
+                  "No recruitment application fee or job deposit; fraud reporting",
+                  "Commission-based internal staff remuneration and wallet withdrawals",
                   "Jobs and career information",
                   "Company registration and legal information: https://publiccab.online/company-legal.html"
                 ]
@@ -139,6 +152,36 @@ jobs:
           if 'https://publiccab.online/#organization' not in html:
               html = html.replace("</head>", script + "\n</head>", 1)
           p.write_text(html, encoding="utf-8")
+          PY
+      - name: Add direct support and recruitment links on homepage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          html = p.read_text(encoding="utf-8")
+          script = """<script>
+          (function(){
+            function fixPublicCabLinks(){
+              document.querySelectorAll('a').forEach(function(a){
+                var label=(a.innerText||a.textContent||'').replace(/\\s+/g,' ').toUpperCase();
+                if(label.includes('CONTACT SUPPORT ON WHATSAPP')){
+                  a.href='https://wa.me/918389943660';
+                  a.target='_blank';
+                  a.rel='noopener noreferrer';
+                }
+                if(label.includes('APPLY FOR JOB')){
+                  a.href='/Public-Cab-Job.html';
+                }
+              });
+              document.querySelectorAll('a.job-hot').forEach(function(a){a.href='/Public-Cab-Job.html';});
+            }
+            fixPublicCabLinks();
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixPublicCabLinks);
+          })();
+          </script>"""
+          if 'function fixPublicCabLinks()' not in html and '</body>' in html:
+              html = html.replace('</body>', script + '\\n</body>', 1)
+              p.write_text(html, encoding='utf-8')
           PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
