@@ -190,7 +190,7 @@ jobs:
           </script>"""
           if 'function fixPublicCabLinks()' not in html and '</body>' in html:
               html = html.replace('</body>', script + '\\n</body>', 1)
-              p.write_text(html, encoding='utf-8')
+          p.write_text(html, encoding='utf-8')
           PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
